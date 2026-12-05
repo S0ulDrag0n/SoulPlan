@@ -285,13 +285,13 @@ export default function Home() {
     reload();
   }, [reload, selectedProjectId]);
 
-  // ─── Release navigation ────────────────────────────────────
-  // Pan the canvas to center a release element.
+  // ─── Board navigation ──────────────────────────────────────
+  // Pan the canvas to center any board element (release or sprint column).
   const panRef = useRef({ x: 0, y: 0 });
-  const scrollToRelease = useCallback((releaseId: string) => {
+  const panToElement = useCallback((attr: string, id: string) => {
     const container = boardContainerRef.current;
     if (!container) return;
-    const el = container.querySelector(`[data-release-id="${releaseId}"]`) as HTMLElement | null;
+    const el = container.querySelector(`[${attr}="${id}"]`) as HTMLElement | null;
     if (!el) return;
     // Element position in content-space = elementRect - containerRect - currentPan
     // Then newPan = viewportCenter - containerOrigin - contentPos
@@ -305,6 +305,8 @@ export default function Home() {
     const newPanY = 80 - containerRect.top - contentY;
     setJumpPan({ x: newPanX, y: newPanY });
   }, []);
+  const scrollToRelease = useCallback((releaseId: string) => panToElement('data-release-id', releaseId), [panToElement]);
+  const scrollToSprint = useCallback((sprintId: string) => panToElement('data-sprint-id', sprintId), [panToElement]);
 
   const handleAddSprint = useCallback(async (releaseId: string) => {
     const state = boardStateRef.current;
@@ -600,26 +602,41 @@ export default function Home() {
             >
               <Icon name="note" className="w-4 h-4" />
             </button>
-            {/* Release navigation — only when panning can't see it all */}
-            {boardState.releases.length > 1 ? (
-              <select
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (v === '__first__' && boardState.releases[0]) scrollToRelease(boardState.releases[0].id);
-                  else if (v) scrollToRelease(v);
-                  e.target.value = '';
-                }}
-                className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[150px]"
-                title="Jump to release"
-                defaultValue=""
-              >
-                <option value="__first__">« First</option>
-                <option value="" disabled>Jump…</option>
-                {boardState.releases.map((rel) => (
-                  <option key={rel.id} value={rel.id}>{rel.name}</option>
-                ))}
-              </select>
-            ) : null}
+            {/* Board navigation — releases and sprints, whenever there is
+                more than a single visible column to jump between */}
+            {(() => {
+              const totalSprints = boardState.releases.reduce((n, r) => n + r.sprints.length, 0);
+              if (boardState.releases.length <= 1 && totalSprints <= 1) return null;
+              return (
+                <select
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === '__first__' && boardState.releases[0]) scrollToRelease(boardState.releases[0].id);
+                    else if (v.startsWith('r:')) scrollToRelease(v.slice(2));
+                    else if (v.startsWith('s:')) scrollToSprint(v.slice(2));
+                    e.target.value = '';
+                  }}
+                  className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[160px]"
+                  title="Go to release or sprint"
+                  defaultValue=""
+                >
+                  {boardState.releases.length > 1 ? <option value="__first__">« First</option> : null}
+                  <option value="" disabled>Go to…</option>
+                  <optgroup label="Releases">
+                    {boardState.releases.map((rel) => (
+                      <option key={rel.id} value={`r:${rel.id}`}>{rel.name}</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Sprints">
+                    {boardState.releases.flatMap((rel) =>
+                      rel.sprints.map((s) => (
+                        <option key={s.id} value={`s:${s.id}`}>{rel.name} · {s.name}</option>
+                      ))
+                    )}
+                  </optgroup>
+                </select>
+              );
+            })()}
           </div>
         </div>
 

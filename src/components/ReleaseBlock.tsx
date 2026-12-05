@@ -57,6 +57,11 @@ export default function ReleaseBlock({
             dimmedTaskIds={dimmedTaskIds} editingByTask={editingByTask}
             onShowBurndown={onShowBurndown} members={members} onMatchTasks={onMatchTasks} />
         ))}
+        {release.sprints.length === 0 ? (
+          <div className="min-w-[220px] max-w-[280px] h-[120px] rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 inline-flex items-center justify-center text-xs shrink-0">
+            No sprints yet
+          </div>
+        ) : null}
         <button onClick={() => onAddSprint(release.id)} className="min-w-[220px] max-w-[280px] h-[120px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl text-gray-400 dark:text-gray-500 hover:border-blue-400 dark:hover:border-blue-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors inline-flex items-center justify-center gap-1.5 text-sm font-medium shrink-0">
           <Icon name="plus" className="w-4 h-4" /> Sprint
         </button>

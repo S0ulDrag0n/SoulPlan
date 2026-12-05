@@ -589,7 +589,7 @@ export default function Home() {
             <FilterBar filter={taskFilter} onChange={setTaskFilter} sprints={allSprints.map(s => ({ id: s.id, name: s.name }))} />
           ) : null}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5">
           {saving ? <span className="text-sm text-gray-400 dark:text-gray-500">Saving...</span> : null}
           {session && selectedProjectId ? (
             <PresenceBar presence={presence} selfMemberId={session.memberId} />
@@ -597,7 +597,7 @@ export default function Home() {
           {session && selectedProjectId && isOwner ? (
             <button
               onClick={() => setShowShareDialog(true)}
-              className="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1"
+              className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
               title="Share this project"
             >
               <Icon name="share" className="w-4 h-4" /> Share
@@ -607,23 +607,23 @@ export default function Home() {
             <>
               <button
                 onClick={() => setShowActivityLog(true)}
-                className="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 title="Activity log"
               >
                 <Icon name="bell" className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setShowJiraSync(true)}
-                className="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-1"
-                title="Jira Sync"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                title={jiraConfigured ? 'Jira sync' : 'Jira sync (not configured)'}
                 disabled={!jiraConfigured}
               >
-                <Icon name="sync" className="w-4 h-4" /> Sync
+                <Icon name="sync" className="w-4 h-4" />
               </button>
               {isOwner ? (
                 <button
                   onClick={() => setShowJiraConfig(true)}
-                  className="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-1"
+                  className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                   title="Configure Jira integration"
                 >
                   <Icon name="settings" className="w-4 h-4" />
@@ -632,21 +632,22 @@ export default function Home() {
             </>
           ) : null}
           {session ? (
-            <span className="text-sm text-gray-500 dark:text-gray-400">{session.displayName}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">{session.displayName}</span>
           ) : null}
           <ThemeToggle />
+          <div className="w-px h-5 bg-gray-200 dark:bg-gray-700 mx-1" aria-hidden="true" />
           <button
             onClick={handleAddSticky}
-            className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 dark:bg-amber-500 dark:hover:bg-amber-600 transition-colors text-sm font-medium"
+            className="h-8 px-2.5 inline-flex items-center gap-1 rounded-lg text-sm font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
             title="Add a sticky note anywhere on the board"
           >
-            + Sticky
+            <Icon name="plus" className="w-4 h-4" /> Sticky
           </button>
           <button
             onClick={handleAddRelease}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors text-sm font-medium"
+            className="h-8 px-3 inline-flex items-center gap-1 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
           >
-            + Add Release
+            <Icon name="plus" className="w-4 h-4" /> Release
           </button>
           {/* Release quick-nav: jump to any release */}
           {boardState.releases.length > 0 ? (
@@ -701,9 +702,20 @@ export default function Home() {
                     onDeleteDependency={handleDeleteDependency}
                   />
                   {boardState.releases.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center w-full min-h-[300px] text-gray-400 dark:text-gray-500">
-                      <p className="text-lg mb-2">No releases yet</p>
-                      <p className="text-sm">Click "Add Release" in the header to get started.</p>
+                    <div className="flex flex-col items-center justify-center w-full min-h-[400px] text-center">
+                      <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+                        <Icon name="package" className="w-8 h-8 text-gray-400 dark:text-gray-500" />
+                      </div>
+                      <p className="text-base font-semibold text-gray-600 dark:text-gray-300 mb-1">Start your first release</p>
+                      <p className="text-sm text-gray-400 dark:text-gray-500 mb-5 max-w-xs">
+                        Releases hold sprints, sprints hold tasks. Create one to begin planning.
+                      </p>
+                      <button
+                        onClick={handleAddRelease}
+                        className="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
+                      >
+                        Create release
+                      </button>
                     </div>
                   ) : null}
                   {boardState.releases.map((release) => (

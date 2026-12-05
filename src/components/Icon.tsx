@@ -33,7 +33,9 @@ export type IconName =
   | 'calendar'
   | 'flag'
   | 'sync'
-  | 'settings';
+  | 'settings'
+  | 'ellipsis'
+  | 'ellipsisV';
 
 const PATHS: Record<IconName, ReactNode> = {
   sync: (
@@ -50,6 +52,8 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   check: <path d="M20 6 9 17l-5-5" />,
+  ellipsis: <path d="M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" />,
+  ellipsisV: <path d="M13 5a1 1 0 1 0-2 0 1 1 0 0 0 2 0zM13 12a1 1 0 1 0-2 0 1 1 0 0 0 2 0zM13 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0z" />,
   'circle-half': (
     <>
       <circle cx="12" cy="12" r="10" />

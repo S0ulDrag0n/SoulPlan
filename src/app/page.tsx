@@ -30,6 +30,7 @@ import TaskDetailPanel from '@/components/TaskDetailPanel';
 import SearchBar from '@/components/SearchBar';
 import FilterBar from '@/components/FilterBar';
 import { Icon } from '@/components/Icon';
+import HeaderMenu from '@/components/HeaderMenu';
 import { applyTaskFilter } from '@/lib/filter';
 import { useAuth } from '@/components/AuthProvider';
 import { useBoard } from '@/hooks/useBoard';
@@ -577,13 +578,29 @@ export default function Home() {
           {mutationError}
         </div>
       ) : null}
-      {/* Header — single 56px row: identity | search | actions */}
+      {/* Header — single 56px row: work left · find center · account right */}
       <header className="glass-header border-b border-gray-200 dark:border-gray-700 px-4 h-14 flex items-center gap-3 shrink-0">
-        {/* Left: project + board identity */}
+        {/* Left: identity + work actions */}
         <div className="flex items-center gap-3 shrink-0">
           <ProjectSwitcher currentProjectId={selectedProjectId} onSelectProject={handleSelectProject} />
           <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
           <BoardTitle boardState={boardState} isOwner={isOwner} onRename={handleRenameBoard} />
+          <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleAddRelease}
+              className="h-8 px-3 inline-flex items-center gap-1 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
+            >
+              <Icon name="plus" className="w-4 h-4" /> Release
+            </button>
+            <button
+              onClick={handleAddSticky}
+              className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
+              title="Add a sticky note anywhere on the board"
+            >
+              <Icon name="note" className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Center: search + filter, constrained and centered */}
@@ -598,48 +615,11 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Right: presence + tools + identity + actions */}
+        {/* Right: presence + account/settings + overflow menu */}
         <div className="flex items-center gap-1 shrink-0">
           {saving ? <span className="text-xs text-gray-400 dark:text-gray-500 mr-1 animate-pulse">Saving…</span> : null}
           {session && selectedProjectId ? (
             <PresenceBar presence={presence} selfMemberId={session.memberId} />
-          ) : null}
-          {session && selectedProjectId && isOwner ? (
-            <button
-              onClick={() => setShowShareDialog(true)}
-              className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              title="Share this project"
-            >
-              <Icon name="share" className="w-4 h-4" />
-            </button>
-          ) : null}
-          {session && selectedProjectId ? (
-            <>
-              <button
-                onClick={() => setShowActivityLog(true)}
-                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                title="Activity log"
-              >
-                <Icon name="bell" className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setShowJiraSync(true)}
-                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors disabled:opacity-40 disabled:pointer-events-none"
-                title={jiraConfigured ? 'Jira sync' : 'Jira sync (not configured)'}
-                disabled={!jiraConfigured}
-              >
-                <Icon name="sync" className="w-4 h-4" />
-              </button>
-              {isOwner ? (
-                <button
-                  onClick={() => setShowJiraConfig(true)}
-                  className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                  title="Configure Jira integration"
-                >
-                  <Icon name="settings" className="w-4 h-4" />
-                </button>
-              ) : null}
-            </>
           ) : null}
           {session ? (
             <div className="flex items-center gap-1.5 ml-1 shrink-0" title={session.displayName}>
@@ -650,40 +630,18 @@ export default function Home() {
             </div>
           ) : null}
           <ThemeToggle />
-          <div className="w-px h-5 bg-gray-200 dark:bg-gray-700 mx-1" aria-hidden="true" />
-          <button
-            onClick={handleAddSticky}
-            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
-            title="Add a sticky note anywhere on the board"
-          >
-            <Icon name="note" className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleAddRelease}
-            className="h-8 px-3 inline-flex items-center gap-1 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm mr-1"
-          >
-            <Icon name="plus" className="w-4 h-4" /> Release
-          </button>
-          {/* Release quick-nav: jump to first / any release */}
-          {boardState.releases.length > 0 ? (
-            <select
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v === '__first__' && boardState.releases[0]) scrollToRelease(boardState.releases[0].id);
-                else if (v) scrollToRelease(v);
-                e.target.value = '';
-              }}
-              className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[150px]"
-              title="Jump to release"
-              defaultValue=""
-            >
-              {boardState.releases.length > 1 ? <option value="__first__">« First release</option> : null}
-              <option value="" disabled>Jump to…</option>
-              {boardState.releases.map((rel) => (
-                <option key={rel.id} value={rel.id}>{rel.name}</option>
-              ))}
-            </select>
-          ) : null}
+          <HeaderMenu
+            jiraConfigured={jiraConfigured}
+            isOwner={!!isOwner}
+            hasProject={!!(session && selectedProjectId)}
+            releases={boardState.releases.map(rel => ({ id: rel.id, name: rel.name }))}
+            onShare={() => setShowShareDialog(true)}
+            onActivity={() => setShowActivityLog(true)}
+            onJiraSync={() => setShowJiraSync(true)}
+            onJiraConfig={() => setShowJiraConfig(true)}
+            onAddSticky={handleAddSticky}
+            onJumpToRelease={scrollToRelease}
+          />
         </div>
       </header>
 

@@ -333,8 +333,10 @@ export default function ConnectionLines({
         path.setAttribute('stroke', line.color);
         path.setAttribute('stroke-width', '2');
         path.setAttribute('stroke-dasharray', '6 3');
-        path.setAttribute('opacity', '0.7');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('opacity', '0.75');
         path.setAttribute('data-conn-id', line.id);
+        path.style.transition = 'stroke 150ms ease, stroke-width 150ms ease, opacity 150ms ease, filter 150ms ease';
         svg.appendChild(path);
 
         // Wide invisible hit-area for click-to-delete
@@ -359,11 +361,15 @@ export default function ConnectionLines({
             path.setAttribute('stroke', isDark ? '#3b82f6' : '#2563eb');
             path.setAttribute('stroke-width', '3');
             path.setAttribute('opacity', '1');
+            path.style.filter = `drop-shadow(0 0 4px ${isDark ? '#3b82f680' : '#2563eb80'})`;
+            arrow.setAttribute('fill', isDark ? '#3b82f6' : '#2563eb');
           });
           hitArea.addEventListener('mouseleave', () => {
             path.setAttribute('stroke', line.color);
             path.setAttribute('stroke-width', '2');
-            path.setAttribute('opacity', '0.7');
+            path.setAttribute('opacity', '0.75');
+            path.style.filter = '';
+            arrow.setAttribute('fill', line.color);
           });
           svg.appendChild(hitArea);
         }
@@ -388,6 +394,7 @@ export default function ConnectionLines({
         ].join(' '));
         arrow.setAttribute('fill', line.color);
         arrow.setAttribute('opacity', '0.9');
+        arrow.style.transition = 'fill 150ms ease';
         svg.appendChild(arrow);
       }
     });

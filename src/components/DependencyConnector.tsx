@@ -11,9 +11,13 @@ interface ConnectionMode {
   sourceHandleEl: HTMLElement;
 }
 
+/** Why the currently-hovered card can't be linked to. */
+export type InvalidHoverReason = 'self' | 'duplicate' | null;
+
 interface DependencyConnectorState {
   connectionMode: ConnectionMode | null;
   hoveredTaskId: string | null;
+  invalidHover: InvalidHoverReason;
 }
 
 interface DependencyConnectorContextValue extends DependencyConnectorState {
@@ -21,6 +25,8 @@ interface DependencyConnectorContextValue extends DependencyConnectorState {
   cancelConnection: () => void;
   setHoveredTaskId: (id: string | null) => void;
   containerRef: React.RefObject<HTMLElement | null>;
+  /** Resolve a task id to its human-readable title (for tooltips). */
+  taskTitle: (taskId: string) => string;
 }
 
 const DependencyConnectorContext = createContext<DependencyConnectorContextValue | null>(null);
@@ -38,6 +44,11 @@ interface ProviderProps {
   dependencies: Dependency[];
   onCreateDependency: (fromTaskId: string, toTaskId: string) => Promise<void>;
   containerRef: React.RefObject<HTMLElement | null>;
+  /**
+   * Task id → title map, used to resolve human-readable names for the
+   * dependency badge tooltips. Built by the page from boardState.
+   */
+  taskTitles?: Map<string, string>;
 }
 
 export function DependencyConnectorProvider({
@@ -45,9 +56,11 @@ export function DependencyConnectorProvider({
   dependencies: dependenciesProp,
   onCreateDependency,
   containerRef,
+  taskTitles,
 }: ProviderProps) {
   const [connectionMode, setConnectionMode] = useState<ConnectionMode | null>(null);
   const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null);
+  const [invalidHover, setInvalidHover] = useState<InvalidHoverReason>(null);
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
 
   // ── Refs to avoid stale closures in event listeners ──
@@ -62,12 +75,14 @@ export function DependencyConnectorProvider({
   const startConnection = useCallback((taskId: string, handleEl: HTMLElement) => {
     setConnectionMode({ sourceTaskId: taskId, sourceHandleEl: handleEl });
     setHoveredTaskId(null);
+    setInvalidHover(null);
     setCursorPos(null);
   }, []);
 
   const cancelConnection = useCallback(() => {
     setConnectionMode(null);
     setHoveredTaskId(null);
+    setInvalidHover(null);
     setCursorPos(null);
   }, []);
 
@@ -85,22 +100,29 @@ export function DependencyConnectorProvider({
         const taskId = taskCard ? (taskCard as HTMLElement).getAttribute('data-task-id') : null;
 
         if (taskId && taskId === cm.sourceTaskId) {
-          setHoveredTaskId(null);
+          setHoveredTaskId(taskId);
+          setInvalidHover('self');
           return;
         }
         if (
           taskId &&
           dependenciesRef.current.some(
-            (d) => d.fromTaskId === cm.sourceTaskId && d.toTaskId === taskId
+            (d) => (d.fromTaskId === cm.sourceTaskId && d.toTaskId === taskId) ||
+                   (d.toTaskId === cm.sourceTaskId && d.fromTaskId === taskId)
           )
         ) {
-          setHoveredTaskId(null);
+          // Already linked in either direction — red feedback instead of
+          // pretending it's not a card
+          setHoveredTaskId(taskId);
+          setInvalidHover('duplicate');
           return;
         }
 
         setHoveredTaskId(taskId);
+        setInvalidHover(null);
       } else {
         setHoveredTaskId(null);
+        setInvalidHover(null);
       }
     };
 
@@ -118,11 +140,13 @@ export function DependencyConnectorProvider({
         targetTaskId &&
         targetTaskId !== cm.sourceTaskId &&
         !dependenciesRef.current.some(
-          (d) => d.fromTaskId === cm.sourceTaskId && d.toTaskId === targetTaskId
+          (d) => (d.fromTaskId === cm.sourceTaskId && d.toTaskId === targetTaskId) ||
+                 (d.toTaskId === cm.sourceTaskId && d.fromTaskId === targetTaskId)
         )
       ) {
         setConnectionMode(null);
         setHoveredTaskId(null);
+        setInvalidHover(null);
         setCursorPos(null);
 
         onCreateDependencyRef.current(cm.sourceTaskId, targetTaskId).catch(() => {});
@@ -131,6 +155,7 @@ export function DependencyConnectorProvider({
 
       setConnectionMode(null);
       setHoveredTaskId(null);
+      setInvalidHover(null);
       setCursorPos(null);
     };
 
@@ -138,6 +163,7 @@ export function DependencyConnectorProvider({
       if (e.key === 'Escape' && connectionModeRef.current) {
         setConnectionMode(null);
         setHoveredTaskId(null);
+        setInvalidHover(null);
         setCursorPos(null);
       }
     };
@@ -153,10 +179,17 @@ export function DependencyConnectorProvider({
     };
   }, []);
 
+  // Crosshair cursor while linking — the board's grab cursor otherwise fights the gesture
+  useEffect(() => {
+    if (!connectionMode) return;
+    document.body.style.cursor = 'crosshair';
+    return () => { document.body.style.cursor = ''; };
+  }, [connectionMode]);
+
   // Compute temp line endpoints:
   // Start: center of the 🔗 connector button
   // End: mid-left edge of hovered target card, or cursor position
-  const tempLine: { x1: number; y1: number; x2: number; y2: number } | null = connectionMode
+  const tempLine: { x1: number; y1: number; x2: number; y2: number; toTarget: boolean } | null = connectionMode
     ? (() => {
         const handleRect = connectionMode.sourceHandleEl.getBoundingClientRect();
         const x1 = handleRect.left + handleRect.width / 2;
@@ -171,25 +204,41 @@ export function DependencyConnectorProvider({
             // Snap to mid-left edge of target card
             const x2 = targetRect.left;
             const y2 = targetRect.top + targetRect.height / 2;
-            return { x1, y1, x2, y2 };
+            return { x1, y1, x2, y2, toTarget: true };
           }
         }
-        return cursorPos ? { x1, y1, x2: cursorPos.x, y2: cursorPos.y } : null;
+        return cursorPos ? { x1, y1, x2: cursorPos.x, y2: cursorPos.y, toTarget: false } : null;
       })()
     : null;
+
+  // Temp line color: red over an invalid target, green locked onto a valid one, blue otherwise
+  const lineColor = invalidHover ? '#ef4444' : hoveredTaskId ? '#10b981' : '#3b82f6';
+
+  const titleLookup = taskTitles;
+  const taskTitle = useCallback(
+    (taskId: string) => titleLookup?.get(taskId) ?? '',
+    [titleLookup]
+  );
 
   return (
     <DependencyConnectorContext.Provider
       value={{
         connectionMode,
         hoveredTaskId,
+        invalidHover,
         startConnection,
         cancelConnection,
         setHoveredTaskId,
         containerRef,
+        taskTitle,
       }}
     >
       {children}
+
+      {/* Keyframes for the flowing temp line — injected once while connecting */}
+      {connectionMode ? (
+        <style>{`@keyframes conn-dash-flow { to { stroke-dashoffset: -24; } }`}</style>
+      ) : null}
 
       {/* Temporary connection line overlay */}
       {connectionMode ? (
@@ -200,23 +249,35 @@ export function DependencyConnectorProvider({
           >
             <defs>
               <marker id="conn-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                <path d="M 0 0 L 8 4 L 0 8 z" fill="#3b82f6" opacity="0.8" />
+                <path d="M 0 0 L 8 4 L 0 8 z" fill={lineColor} opacity="0.9" />
               </marker>
             </defs>
             <path
               d={`M ${tempLine.x1} ${tempLine.y1} C ${tempLine.x1 + 80} ${tempLine.y1}, ${tempLine.x2 - 80} ${tempLine.y2}, ${tempLine.x2} ${tempLine.y2}`}
               fill="none"
-              stroke="#3b82f6"
+              stroke={lineColor}
               strokeWidth="2.5"
               strokeDasharray="8 4"
-              opacity="0.8"
+              strokeLinecap="round"
+              opacity="0.9"
               markerEnd="url(#conn-arrow)"
+              style={{
+                animation: 'conn-dash-flow 0.6s linear infinite',
+                filter: `drop-shadow(0 0 4px ${lineColor}66)`,
+              }}
             />
-            {/* Source dot on connector button */}
-            <circle cx={tempLine.x1} cy={tempLine.y1} r="5" fill="#3b82f6" opacity="0.9" />
-            {/* Target dot on hovered card left edge */}
+            {/* Source dot on connector button, with a soft pulse ring */}
+            <circle cx={tempLine.x1} cy={tempLine.y1} r="5" fill="#3b82f6" />
+            <circle cx={tempLine.x1} cy={tempLine.y1} r="9" fill="none" stroke="#3b82f6" strokeWidth="1.5" opacity="0.5" style={{ animation: 'conn-dash-flow 1.2s linear infinite' }} />
+            {/* Target indicator on hovered card left edge: green = linkable, red = not */}
             {hoveredTaskId ? (
-              <circle cx={tempLine.x2} cy={tempLine.y2} r="5" fill="#10b981" opacity="0.9" />
+              <circle
+                cx={tempLine.x2}
+                cy={tempLine.y2}
+                r={invalidHover ? 6 : 5}
+                fill={invalidHover ? '#ef4444' : '#10b981'}
+                opacity="0.95"
+              />
             ) : null}
           </svg>
         ) : null
@@ -224,10 +285,18 @@ export function DependencyConnectorProvider({
 
       {/* Connection mode banner */}
       {connectionMode ? (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] bg-blue-600 text-white text-sm px-4 py-2 rounded-full shadow-lg flex items-center gap-2 pointer-events-none">
-          <span className="inline-block w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+        <div
+          className={`fixed top-4 left-1/2 -translate-x-1/2 z-[9999] text-white text-sm px-4 py-2 rounded-full shadow-lg flex items-center gap-2 pointer-events-none transition-colors ${
+            invalidHover ? 'bg-red-600' : 'bg-blue-600'
+          }`}
+        >
+          <span className={`inline-block w-2 h-2 rounded-full animate-pulse ${invalidHover ? 'bg-red-300' : 'bg-green-400'}`} />
           <span>
-            Drag to a task to create dependency • Press Esc to cancel
+            {invalidHover === 'self'
+              ? "A task can't depend on itself — pick another task"
+              : invalidHover === 'duplicate'
+              ? 'Already linked — pick another task'
+              : 'Drag to a task to create dependency • Press Esc to cancel'}
           </span>
         </div>
       ) : null}

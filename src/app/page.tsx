@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { DndContext, DragOverlay, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import type { DragStartEvent, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
@@ -108,6 +108,18 @@ export default function Home() {
 
   // Fetch the current user's role in the selected project.
   const isOwner = userRole === 'owner';
+
+  // Task id → title lookup for dependency badge tooltips (board-wide, since
+  // dependencies can cross sprints).
+  const taskTitles = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const r of boardState?.releases ?? []) {
+      for (const s of r.sprints) {
+        for (const t of s.tasks) m.set(t.id, t.title);
+      }
+    }
+    return m;
+  }, [boardState]);
 
   // Compute set of task IDs that match the current filter (null = no filter, all visible)
   const allSprints = boardState?.releases.flatMap(r => r.sprints) ?? [];
@@ -672,6 +684,7 @@ export default function Home() {
           dependencies={allDependencies}
           onCreateDependency={handleCreateDependency}
           containerRef={boardContainerRef}
+          taskTitles={taskTitles}
         >
           <DndContext
             sensors={sensors}

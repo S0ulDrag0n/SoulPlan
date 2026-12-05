@@ -57,23 +57,35 @@ export default function SprintColumn({
   // a step further right (capped) than the one above it. The staircase opens
   // a diagonal lane on the left through which dep lines fall — no crossings,
   // no crowded gutters. Sprints without internal deps stay flat.
+  //
+  // The column itself grows by the indent budget, so cards keep their full
+  // width all the way down instead of getting narrower toward the bottom.
   const taskIdsSet = new Set(taskIds);
   const internalDepCount = dependencies.filter(
     (d) => taskIdsSet.has(d.fromTaskId) && taskIdsSet.has(d.toTaskId)
   ).length;
   const cascade = internalDepCount > 0 && tasks.length > 1;
-  const indentFor = (index: number) => (cascade ? Math.min(index, 3) * 10 : 0);
+  const CASCADE_MAX_INDENT = 24;
+  const indentFor = (index: number) => (cascade ? Math.min(index * 8, CASCADE_MAX_INDENT) : 0);
 
   return (
     <div
       ref={setNodeRef}
       data-sprint-id={sprint.id}
-      className={`min-w-[220px] max-w-[280px] flex flex-col rounded-xl border-2 transition-colors ${
+      className={`flex flex-col rounded-xl border-2 transition-colors ${
         isOver
           ? 'border-blue-400 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/30'
           : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50'
       }`}
-      style={{ borderLeft: `4px solid ${accentColor}` }}
+      style={{
+        borderLeft: `4px solid ${accentColor}`,
+        // A cascaded column takes a fixed, wider width so cards keep their
+        // full body all the way down (shrink-to-fit would otherwise pinch
+        // the lowest cards by the indent budget).
+        ...(cascade
+          ? { width: 280 + CASCADE_MAX_INDENT }
+          : { minWidth: 220, maxWidth: 280 }),
+      }}
     >
       {/* Sprint header */}
       <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-t-xl">

@@ -36,9 +36,13 @@ export default function ReleaseBlock({
       <div className="mb-3 px-1">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">{release.name}</h2>
-          <div className="flex items-center gap-2">
-            <button onClick={() => onEditRelease(release)} className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors">Edit</button>
-            <button onClick={() => onDeleteRelease(release.id)} className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors">Delete</button>
+          <div className="flex items-center gap-1 shrink-0">
+            <button onClick={() => onEditRelease(release)} className="w-6 h-6 inline-flex items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 transition-colors" title="Edit release">
+              <Icon name="edit" className="w-3.5 h-3.5" />
+            </button>
+            <button onClick={() => onDeleteRelease(release.id)} className="w-6 h-6 inline-flex items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/40 transition-colors" title="Delete release">
+              <Icon name="trash" className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
         {targetDate && (

@@ -107,35 +107,44 @@ export default function SprintColumn({
           />
         </div>
 
-        {dateRange && (
-          <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{dateRange}</div>
-        )}
+        <div className="flex items-center gap-2 mt-1.5">
+          {dateRange ? <div className="text-xs text-gray-400 dark:text-gray-500 truncate">{dateRange}</div> : null}
+          <div className="flex items-center gap-0.5 ml-auto">
+            <button
+              onClick={() => onAddTask(sprint.id)}
+              className="w-6 h-6 inline-flex items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 transition-colors"
+              title="Add task"
+            >
+              <Icon name="plus" className="w-3.5 h-3.5" />
+            </button>
+            {onShowBurndown ? (
+              <button
+                onClick={() => onShowBurndown(sprint.id, sprint.name)}
+                className="w-6 h-6 inline-flex items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 transition-colors"
+                title="Burndown chart"
+              >
+                <Icon name="chart" className="w-3.5 h-3.5" />
+              </button>
+            ) : null}
+            <button
+              onClick={() => onEditSprint(sprint)}
+              className="w-6 h-6 inline-flex items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 transition-colors"
+              title="Edit sprint"
+            >
+              <Icon name="edit" className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onDeleteSprint(sprint.id)}
+              className="w-6 h-6 inline-flex items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/40 transition-colors"
+              title="Delete sprint"
+            >
+              <Icon name="trash" className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
         {sprint.notes && (
           <div className="text-xs text-gray-500 dark:text-gray-400 italic mt-0.5 line-clamp-2">{sprint.notes}</div>
         )}
-        <div className="flex items-center gap-2 mt-1">
-          <button
-            onClick={() => onEditSprint(sprint)}
-            className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
-          >
-            Edit
-          </button>
-          {onShowBurndown ? (
-            <button
-              onClick={() => onShowBurndown(sprint.id, sprint.name)}
-              className="text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
-              title="Burndown chart"
-            >
-              <Icon name="chart" className="w-4 h-4" />
-            </button>
-          ) : null}
-          <button
-            onClick={() => onDeleteSprint(sprint.id)}
-            className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
-          >
-            Delete
-          </button>
-        </div>
       </div>
 
       {/* Sortable tasks */}

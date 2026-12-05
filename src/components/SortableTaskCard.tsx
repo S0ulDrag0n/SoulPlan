@@ -78,7 +78,7 @@ export default function SortableTaskCard({
 
   return (
     <div ref={setNodeRef} data-task-id={task.id} style={style} onClick={() => onSelect?.(task)}
-      className={`relative bg-white dark:bg-gray-800 rounded-lg shadow-sm dark:shadow-gray-900/30 p-3 mb-2 hover:shadow-md hover-lift transition-all cursor-pointer${cardRing}${isDropTarget ? invalidTarget ? ' cursor-not-allowed' : '' : ''}`}>
+      className={`group relative bg-white dark:bg-gray-800 rounded-lg shadow-sm dark:shadow-gray-900/30 p-3 mb-2 hover:shadow-md hover-lift transition-all cursor-pointer${cardRing}${isDropTarget ? invalidTarget ? ' cursor-not-allowed' : '' : ''}`}>
       <div {...attributes} {...listeners} className="flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing">
         <span className={`text-sm font-medium flex-1 ${task.status === 'done' ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-800 dark:text-gray-100'}`}>{task.title}</span>
         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded">{task.estimate > 0 ? `${task.estimate}pt` : '\u2014'}</span>
@@ -124,37 +124,37 @@ export default function SortableTaskCard({
           })}
         </div>
       ) : null}
-      <div className="flex items-center justify-between mt-2">
-        <div className="flex gap-1 items-center">
+      <div className="flex items-center justify-between mt-1.5">
+        <div className="flex items-center gap-0.5 opacity-50 group-hover:opacity-100 hover:!opacity-100 transition-opacity">
           <button
             onClick={(e) => { e.stopPropagation(); onEdit(task); }}
-            className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400"
+            className="w-6 h-6 inline-flex items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 transition-colors"
+            title="Edit task"
           >
-            Edit
+            <Icon name="edit" className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); if (confirm('Delete this task?')) onDelete(task.id); }}
-            className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400"
+            className="w-6 h-6 inline-flex items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/40 transition-colors"
+            title="Delete task"
           >
-            Delete
+            <Icon name="trash" className="w-3.5 h-3.5" />
           </button>
           {onMatch && !task.jiraIssueKey ? (
             <button
               onClick={(e) => { e.stopPropagation(); onMatch(task); }}
-              className="text-xs text-indigo-400 dark:text-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400"
+              className="w-6 h-6 inline-flex items-center justify-center rounded-md text-indigo-400 dark:text-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 transition-colors"
               title="Link to Jira issue"
             >
-              Jira
+              <span className="text-[9px] font-bold">JR</span>
             </button>
           ) : null}
-          {task.jiraIssueKey ? (
-            <JiraBadge issueKey={task.jiraIssueKey} status={task.jiraStatus} />
-          ) : null}
         </div>
-        <button ref={connectorRef} onPointerDown={handleConnectorPointerDown} onClick={(e) => e.stopPropagation()} className={`w-6 h-6 flex items-center justify-center rounded-lg transition-all cursor-crosshair hover:scale-110 ${
+        {task.jiraIssueKey ? <JiraBadge issueKey={task.jiraIssueKey} status={task.jiraStatus} /> : null}
+        <button ref={connectorRef} onPointerDown={handleConnectorPointerDown} onClick={(e) => e.stopPropagation()} className={`w-6 h-6 inline-flex items-center justify-center rounded-md transition-all cursor-crosshair hover:scale-110 ${
           isSource
             ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 animate-pulse shadow-sm'
-            : 'hover:bg-blue-50 dark:hover:bg-blue-900/30 text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400'
+            : 'text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30'
         }`} title="Drag to another task to create a dependency">
           <Icon name="link" className="w-4 h-4" />
         </button>

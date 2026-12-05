@@ -141,6 +141,20 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
   const db: IDatabase = await getDb();
   const position = await db.getMaxTaskPosition(input.sprintId);
   const row = await db.createTask(randomUUID(), input.sprintId, input.title, position);
+  // The INSERT only takes title — persist the optional fields (estimate,
+  // color, description, priority, status, …) via updateTask's column
+  // allow-list so API callers (smoke script, seeder) get their values saved.
+  const { sprintId: _s, title: _t, ...rest } = input;
+  const fields = taskToRow({ id: row.id, ...rest });
+  if (input.status !== undefined && input.completedAt === undefined) {
+    // Mirror updateTask: stamp completed_at when creating a done task.
+    fields.completed_at = input.status === 'done' ? new Date().toISOString() : null;
+  }
+  if (Object.keys(fields).length > 0) {
+    await db.updateTask(row.id, fields);
+    const fresh = await db.getTask(row.id);
+    return toTask(fresh ?? row);
+  }
   return toTask(row);
 }
 

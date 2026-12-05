@@ -168,8 +168,12 @@ export type SprintWithTasks = Sprint & {
 export interface CreateTaskInput {
   sprintId: string;
   title: string;
-  description?: string;
-  assigneeId?: string;
+  description?: string | null;
+  estimate?: number;
+  color?: string;
+  status?: TaskStatus;
+  completedAt?: string | null;
+  assigneeId?: string | null;
   priority?: TaskPriority;
 }
 

@@ -66,6 +66,54 @@ describe('Project queries', () => {
   });
 });
 
+describe('Task queries', () => {
+  let setup: Awaited<ReturnType<typeof setupTestDb>>;
+  let queries: typeof import('../queries');
+  let sprintId: string;
+
+  beforeEach(async () => {
+    ({ setup, queries } = await setupQueries());
+    // project → default board → release → sprint
+    const project = await queries.createProject({ name: 'P' });
+    const board = await queries.createDefaultBoardForProject(project.id);
+    const release = await queries.createRelease({ boardId: board.board.id, name: 'R' });
+    const sprint = await queries.createSprint({ releaseId: release.id, name: 'S' });
+    sprintId = sprint.id;
+  });
+  afterEach(() => setup.cleanup());
+
+  it('createTask persists optional fields (estimate, color, priority)', async () => {
+    const task = await queries.createTask({
+      sprintId,
+      title: 'With fields',
+      estimate: 5,
+      color: '#f59e0b',
+      priority: 'high',
+    });
+    expect(task.estimate).toBe(5);
+    expect(task.color).toBe('#f59e0b');
+    expect(task.priority).toBe('high');
+
+    // Round-trips through the DB, not just the in-memory return value
+    const fetched = await queries.getTaskDetail(task.id);
+    expect(fetched!.estimate).toBe(5);
+    expect(fetched!.color).toBe('#f59e0b');
+    expect(fetched!.priority).toBe('high');
+  });
+
+  it('createTask defaults estimate to 0 when omitted', async () => {
+    const task = await queries.createTask({ sprintId, title: 'Bare' });
+    expect(task.estimate).toBe(0);
+  });
+
+  it('createTask stamps completed_at when created as done', async () => {
+    const task = await queries.createTask({ sprintId, title: 'Done at birth', status: 'done', estimate: 3 });
+    const fetched = await queries.getTaskDetail(task.id);
+    expect(fetched!.status).toBe('done');
+    expect(fetched!.completedAt).toBeTruthy();
+  });
+});
+
 describe('Auth queries — registerUser', () => {
   let setup: Awaited<ReturnType<typeof setupTestDb>>;
   let queries: typeof import('../queries');

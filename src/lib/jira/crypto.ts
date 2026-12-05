@@ -17,9 +17,21 @@ function getKey(): Buffer {
   }
   // Fallback: derive a deterministic key from the machine hostname.
   // Not as secure, but avoids crashes when env var is not set.
+  warnIfNoEncryptionKey();
   const os = require('os');
   const { createHash } = require('crypto');
   return createHash('sha256').update(`soulplan-${os.hostname()}`).digest();
+}
+
+let warned = false;
+function warnIfNoEncryptionKey(): void {
+  if (warned) return;
+  warned = true;
+  console.warn(
+    '[soulplan] SOULPLAN_ENCRYPTION_KEY is not set — Jira API tokens are ' +
+    'encrypted with a hostname-derived key. Set SOULPLAN_ENCRYPTION_KEY in ' +
+    'production so stored tokens remain decryptable across server renames.'
+  );
 }
 
 export function encryptToken(plaintext: string): string {

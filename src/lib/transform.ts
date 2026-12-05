@@ -409,6 +409,7 @@ export function toJiraConfig(row: JiraConfigRow): JiraConfig {
     email: row.email,
     jiraType: row.jira_type as 'cloud' | 'server',
     boardId: row.board_id,
+    epicKey: row.epic_key ?? null,
     autoSync: row.auto_sync === 1,
     lastSyncedAt: row.last_synced_at,
     createdAt: row.created_at,

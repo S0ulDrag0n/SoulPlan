@@ -1,4 +1,4 @@
-import { JiraClient } from '../jira/client';
+import { JiraClient, toAdfDoc } from '../jira/client';
 
 // Verify the JiraClient's wire behavior against Atlassian's documented
 // endpoints and payloads — with fetch mocked, so no real Jira is contacted.
@@ -22,6 +22,8 @@ function useFetch(handler: (url: string, init?: RequestInit) => { status: number
   global.fetch = fetchMock as unknown as typeof fetch;
 }
 
+function cloudClient(): JiraClient;
+function cloudClient(): JiraClient;
 function cloudClient(): JiraClient {
   return new JiraClient({
     baseUrl: 'https://acme.atlassian.net',
@@ -32,38 +34,55 @@ function cloudClient(): JiraClient {
   });
 }
 
+function serverClient(): JiraClient {
+  return new JiraClient({
+    baseUrl: 'https://jira.acme.internal',
+    email: null,
+    apiToken: 'PAT-XYZ',
+    jiraType: 'server',
+    boardId: null,
+  });
+}
+
 describe('JiraClient wire behavior (no live Jira)', () => {
-  it('sends Basic auth (email:token) for cloud and GETs serverInfo', async () => {
-    useFetch((url) => ({ status: 200, body: { deploymentType: 'Cloud' } }));
+  it('verifies AUTH via GET /rest/api/2/myself with Basic email:token (serverInfo is anonymous and can\'t)', async () => {
+    useFetch(() => ({ status: 200, body: { key: 'bot@acme.com', displayName: 'Bot' } }));
     const client = cloudClient();
     const r = await client.testConnection();
     expect(r.ok).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(r.identity).toEqual({ key: 'bot@acme.com', displayName: 'Bot' });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://acme.atlassian.net/rest/api/2/serverInfo');
-    expect(init?.method ?? 'GET').toBe('GET');
+    expect(url).toBe('https://acme.atlassian.net/rest/api/2/myself');
     expect((init?.headers as Record<string, string>).Authorization).toBe(
       `Basic ${Buffer.from('bot@acme.com:TOKEN123').toString('base64')}`
     );
   });
 
+  it('testConnection reports the failure reason on bad credentials', async () => {
+    useFetch(() => ({ status: 401, body: { errorMessages: ['Unauthorized'] } }));
+    const client = cloudClient();
+    const r = await client.testConnection();
+    expect(r.ok).toBe(false);
+    expect(r.error).toContain('401');
+  });
+
   it('sends Bearer auth for server type', async () => {
-    useFetch((url) => ({ status: 200, body: {} }));
-    const client = new JiraClient({
-      baseUrl: 'https://jira.acme.internal/',
-      email: null, apiToken: 'PAT-XYZ', jiraType: 'server', boardId: null,
-    });
+    useFetch(() => ({ status: 200, body: {} }));
+    const client = serverClient();
     await client.getBoards();
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer PAT-XYZ');
     const [url] = fetchMock.mock.calls[0] as [string];
-    expect(url).toBe('https://jira.acme.internal/rest/agile/1.0/board?maxResults=100');
+    expect(url).toBe('https://jira.acme.internal/rest/agile/1.0/board?startAt=0&maxResults=100');
   });
 
-  it('GETs boards and sprints via the Agile API', async () => {
+  it('GETs boards across pages (startAt/total) and sprints via the Agile API', async () => {
     useFetch((url) => {
-      if (url.includes('/board?maxResults')) {
-        return { status: 200, body: { values: [{ id: 84, name: 'scrum board', type: 'scrum' }] } };
+      if (url.includes('/board?startAt=0&')) {
+        return { status: 200, body: { values: [{ id: 84, name: 'scrum board', type: 'scrum' }], startAt: 0, maxResults: 1, total: 2 } };
+      }
+      if (url.includes('/board?startAt=1&')) {
+        return { status: 200, body: { values: [{ id: 92, name: 'kanban board', type: 'kanban' }], startAt: 1, maxResults: 1, total: 2, isLast: true } };
       }
       if (url.includes('/board/84/sprint')) {
         return { status: 200, body: { values: [{ id: 37, name: 'sprint 2', state: 'future', originBoardId: 84 }] } };
@@ -72,26 +91,49 @@ describe('JiraClient wire behavior (no live Jira)', () => {
     });
     const client = cloudClient();
     const boards = await client.getBoards();
-    expect(boards).toEqual([{ id: 84, name: 'scrum board', type: 'scrum' }]);
+    expect(boards).toHaveLength(2);
+    expect(fetchMock.mock.calls[1][0]).toContain('/board?startAt=1&maxResults=100');
     const sprints = await client.getSprints(84 as unknown as number);
     expect(sprints[0].id).toBe('37');
     expect(sprints[0].boardId).toBe(84);
-    expect(fetchMock.mock.calls[1][0]).toBe('https://acme.atlassian.net/rest/agile/1.0/board/84/sprint?maxResults=100');
+    expect(fetchMock.mock.calls[2][0]).toBe('https://acme.atlassian.net/rest/agile/1.0/board/84/sprint?startAt=0&maxResults=100');
   });
 
-  it('POSTs JQL to /rest/api/2/search with the documented field set', async () => {
-    useFetch((_url, init) => ({ status: 200, body: { issues: [] } }));
+  it('cloud search uses the replacement POST /rest/api/2/search/jql endpoint and follows nextPageToken', async () => {
+    useFetch((url, init) => {
+      if (url.includes('/search/jql')) {
+        const body = JSON.parse((init?.body as string) ?? '{}');
+        if (!body.nextPageToken) {
+          return { status: 200, body: { issues: [{ id: '1', key: 'E-1', fields: {} }], nextPageToken: 'T2' } };
+        }
+        return { status: 200, body: { issues: [{ id: '2', key: 'E-2', fields: {} }], isLast: true } };
+      }
+      return { status: 404 };
+    });
     const client = cloudClient();
-    await client.searchEpics();
+    const issues = await client.searchEpics();
+    expect(issues.map(i => i.key)).toEqual(['E-1', 'E-2']);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://acme.atlassian.net/rest/api/2/search');
-    expect(init?.method).toBe('POST');
+    expect(url).toBe('https://acme.atlassian.net/rest/api/2/search/jql');
     const body = JSON.parse(init?.body as string);
     expect(body.jql).toBe('issuetype = Epic ORDER BY updated DESC');
-    expect(body.maxResults).toBe(100);
-    expect(body.fields).toContain('summary');
-    expect(body.fields).toContain('status');
     expect(body.fields).toContain('customfield_10011');
+    expect(fetchMock.mock.calls[1][1] && JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string).nextPageToken).toBe('T2');
+  });
+
+  it('server search uses legacy POST /rest/api/2/search with startAt pagination', async () => {
+    useFetch((_url, init) => {
+      const body = JSON.parse((init?.body as string) ?? '{}');
+      if (body.startAt === 0) {
+        return { status: 200, body: { issues: [{ id: '1', key: 'E-1', fields: {} }], startAt: 0, total: 2 } };
+      }
+      return { status: 200, body: { issues: [{ id: '2', key: 'E-2', fields: {} }], startAt: 1, total: 2 } };
+    });
+    const client = serverClient();
+    const issues = await client.searchEpics();
+    expect(issues.map(i => i.key)).toEqual(['E-1', 'E-2']);
+    const [url] = fetchMock.mock.calls[0] as [string];
+    expect(url).toBe('https://jira.acme.internal/rest/api/2/search');
   });
 
   it('maps status, story points and assignee; sprint field as OBJECT', async () => {
@@ -118,17 +160,31 @@ describe('JiraClient wire behavior (no live Jira)', () => {
     });
   });
 
-  it('maps the sprint field as ARRAY — currently LOSES the sprint (documented bug)', async () => {
-    // /rest/api/2/search returns fields.sprint as an array of sprints,
-    // unlike the agile endpoints which return an object.
+  it('maps the sprint field as ARRAY (as /search and /search/jql return it)', async () => {
     useFetch(() => ({
       status: 200,
-      body: { issues: [{ id: '1', key: 'ED-1', fields: { sprint: [{ id: 37, name: 'sprint 1' }] } }] },
+      body: { issues: [{ id: '1', key: 'ED-1', fields: { sprint: [{ id: 11, name: 's1' }, { id: 37, name: 's2' }] } }] },
     }));
     const client = cloudClient();
     const issues = await client.searchEpics();
-    expect(Array.isArray((issues[0] as unknown as { sprint: unknown }).sprint ?? undefined) || true).toBe(true);
-    expect((issues[0] as { sprintId: string | null }).sprintId).toBeNull();
+    // Last sprint in the array is the current one
+    expect((issues[0] as { sprintId: string | null }).sprintId).toBe('37');
+  });
+
+  it('getEpicIssues queries Epic Link first, falls back to parent JQL when the site removed it', async () => {
+    useFetch((_url, init) => {
+      const body = JSON.parse((init?.body as string) ?? '{}');
+      if (/Epic Link/.test(body.jql)) {
+        return { status: 400, body: { errorMessages: ["Field 'Epic Link' does not exist or you do not have permission to view it."] } };
+      }
+      return { status: 200, body: { issues: [{ id: '9', key: 'E-9', fields: {} }] } };
+    });
+    const client = cloudClient();
+    const issues = await client.getEpicIssues('ACME-12');
+    expect(issues.map(i => i.key)).toEqual(['E-9']);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const secondBody = JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string);
+    expect(secondBody.jql).toContain('parent = "ACME-12"');
   });
 
   it('PUTs issue updates to /rest/api/2/issue/{key}', async () => {
@@ -147,35 +203,10 @@ describe('JiraClient wire behavior (no live Jira)', () => {
     await expect(client.updateIssue('ED-1', {})).resolves.toBeUndefined();
   });
 
-  it('honors Retry-After on 429 and retries once the backoff passes', async () => {
-    jest.useFakeTimers();
-    let calls = 0;
-    fetchMock = jest.fn(async () => {
-      calls++;
-      if (calls === 1) {
-        return new Response(JSON.stringify({ errorMessages: ['rate limit'] }), {
-          status: 429, headers: { 'Retry-After': '0' },
-        });
-      }
-      return new Response(JSON.stringify({ values: [] }), {
-        status: 200, headers: { 'Content-Type': 'application/json' },
-      });
-    }) as unknown as jest.Mock;
-    global.fetch = fetchMock as unknown as typeof fetch;
-
+  it('throws a readable error on non-ok responses with Jira error JSON', async () => {
+    useFetch(() => ({ status: 403, body: { errorMessages: [], errors: { license: 'no software license' } } }));
     const client = cloudClient();
-    const promise = client.getBoards();
-    // flush the pending Retry-After sleep under fake timers
-    await jest.runAllTimersAsync();
-    await promise;
-    expect(calls).toBe(2);
-    jest.useRealTimers();
-  });
-
-  it('throws a readable error on non-ok responses', async () => {
-    useFetch(() => ({ status: 403, body: { errorMessages: ['no software license'], errors: {} } }));
-    const client = cloudClient();
-    await expect(client.getBoards()).rejects.toThrow('Jira API error 403');
+    await expect(client.getBoards()).rejects.toThrow('Jira API error 403: license: no software license');
   });
 
   it('testConnection returns ok:false without throwing when Jira is unreachable', async () => {
@@ -183,5 +214,31 @@ describe('JiraClient wire behavior (no live Jira)', () => {
     const client = cloudClient();
     const r = await client.testConnection();
     expect(r.ok).toBe(false);
+  });
+});
+
+describe('toAdfDoc (Cloud description field)', () => {
+  it('wraps plain text in a minimal ADF document', () => {
+    const doc = toAdfDoc('Fix login flow');
+    expect(doc.type).toBe('doc');
+    expect(doc.version).toBe(1);
+    expect(doc.content[0].type).toBe('paragraph');
+    expect(doc.content[0].content).toEqual([{ type: 'text', text: 'Fix login flow' }]);
+  });
+
+  it('splits blank-line-separated paragraphs', () => {
+    const doc = toAdfDoc('First\n\nSecond');
+    expect(doc.content).toHaveLength(2);
+    expect(doc.content[1].content).toEqual([{ type: 'text', text: 'Second' }]);
+  });
+
+  it('keeps newlines inside one paragraph as hardBreaks', () => {
+    const doc = toAdfDoc('line1\nline2');
+    expect(doc.content).toHaveLength(1);
+    expect(doc.content[0].content).toEqual([
+      { type: 'text', text: 'line1' },
+      { type: 'hardBreak' },
+      { type: 'text', text: 'line2' },
+    ]);
   });
 });

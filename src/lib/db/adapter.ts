@@ -135,7 +135,8 @@ export interface IDatabase {
   getJiraConfig(projectId: string): Promise<JiraConfigRow | undefined>;
   createJiraConfig(
     id: string, projectId: string, baseUrl: string, jiraType: string,
-    email: string | null, encryptedToken: string | null, boardId: string | null
+    email: string | null, encryptedToken: string | null, boardId: string | null,
+    epicKey: string | null
   ): Promise<JiraConfigRow>;
   updateJiraConfig(id: string, fields: Record<string, unknown>): Promise<void>;
   deleteJiraConfig(id: string): Promise<void>;

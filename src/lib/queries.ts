@@ -592,11 +592,12 @@ export async function createJiraConfig(
   jiraType: string,
   email: string | null,
   apiToken: string | null,
-  boardId: string | null
+  boardId: string | null,
+  epicKey: string | null
 ): Promise<JiraConfig> {
   const db: IDatabase = await getDb();
   const encrypted = apiToken ? encryptToken(apiToken) : null;
-  const row = await db.createJiraConfig(randomUUID(), projectId, baseUrl, jiraType, email, encrypted, boardId);
+  const row = await db.createJiraConfig(randomUUID(), projectId, baseUrl, jiraType, email, encrypted, boardId, epicKey);
   return toJiraConfig(row);
 }
 
@@ -607,6 +608,7 @@ export async function updateJiraConfigById(id: string, input: UpdateJiraConfigIn
   if (input.email !== undefined) fields.email = input.email;
   if (input.jiraType !== undefined) fields.jira_type = input.jiraType;
   if (input.boardId !== undefined) fields.board_id = input.boardId;
+  if (input.epicKey !== undefined) fields.epic_key = input.epicKey;
   if (input.autoSync !== undefined) fields.auto_sync = input.autoSync ? 1 : 0;
   if (input.apiToken !== undefined && input.apiToken !== null) {
     fields.encrypted_token = encryptToken(input.apiToken);

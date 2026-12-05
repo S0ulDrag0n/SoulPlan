@@ -19,6 +19,7 @@ export function JiraConfigDialog({ projectId, isOpen, onClose, onSaved }: Props)
   const [apiToken, setApiToken] = useState('');
   const [jiraType, setJiraType] = useState<'cloud' | 'server'>('cloud');
   const [boardId, setBoardId] = useState('');
+  const [epicKey, setEpicKey] = useState('');
   const [autoSync, setAutoSync] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; error?: string } | null>(null);
@@ -37,6 +38,7 @@ export function JiraConfigDialog({ projectId, isOpen, onClose, onSaved }: Props)
         setEmail(cfg.email ?? '');
         setJiraType(cfg.jiraType);
         setBoardId(cfg.boardId ?? '');
+        setEpicKey(cfg.epicKey ?? '');
         setAutoSync(cfg.autoSync);
       }
     }).finally(() => setLoading(false));
@@ -63,13 +65,13 @@ export function JiraConfigDialog({ projectId, isOpen, onClose, onSaved }: Props)
       if (config) {
         await updateJiraConfig(projectId, {
           baseUrl, email: email || null, jiraType,
-          boardId: boardId || null, autoSync,
+          boardId: boardId || null, epicKey: epicKey || null, autoSync,
           ...(apiToken ? { apiToken } : {}),
         });
       } else {
         await createJiraConfig(projectId, {
           baseUrl, jiraType, email: email || null,
-          apiToken: apiToken || null, boardId: boardId || null,
+          apiToken: apiToken || null, boardId: boardId || null, epicKey: epicKey || null,
         });
       }
       onSaved();
@@ -159,6 +161,23 @@ export function JiraConfigDialog({ projectId, isOpen, onClose, onSaved }: Props)
                   placeholder="e.g. 42"
                   className="w-full mt-1 px-3 py-2 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm"
                 />
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                  Used to browse boards and sprints.
+                </p>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-slate-600 dark:text-slate-300">Epic key (optional)</label>
+                <input
+                  type="text"
+                  value={epicKey}
+                  onChange={e => setEpicKey(e.target.value)}
+                  placeholder="e.g. ACME-12"
+                  className="w-full mt-1 px-3 py-2 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm"
+                />
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                  The epic whose children sync into this project's tasks during import.
+                </p>
               </div>
 
               {config && (

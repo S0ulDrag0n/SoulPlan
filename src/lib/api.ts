@@ -321,7 +321,7 @@ export function fetchJiraConfig(projectId: string): Promise<JiraConfig | { confi
 }
 
 export function createJiraConfig(projectId: string, body: {
-  baseUrl: string; jiraType?: string; email?: string | null; apiToken?: string | null; boardId?: string | null;
+  baseUrl: string; jiraType?: string; email?: string | null; apiToken?: string | null; boardId?: string | null; epicKey?: string | null;
 }): Promise<JiraConfig> {
   return request(`/projects/${projectId}/jira/config`, { method: 'POST', body: JSON.stringify(body) });
 }

@@ -7,6 +7,7 @@ import { getDb } from '../db/sqlite';
 import type { JiraSyncLog } from '../types';
 
 let intervalId: ReturnType<typeof setInterval> | null = null;
+let running = false; // don't overlap when a sync outlives the interval
 const POLL_INTERVAL = 5 * 60 * 1000; // 5 minutes
 
 export function startScheduler(): void {
@@ -22,6 +23,8 @@ export function stopScheduler(): void {
 }
 
 async function pollAllProjects(): Promise<void> {
+  if (running) return;
+  running = true;
   try {
     const db = await getDb();
     const projects = await db.getAllProjects();
@@ -38,5 +41,7 @@ async function pollAllProjects(): Promise<void> {
     }
   } catch (err) {
     console.error('Jira scheduler poll error:', err);
+  } finally {
+    running = false;
   }
 }

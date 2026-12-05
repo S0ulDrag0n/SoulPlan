@@ -152,6 +152,7 @@ export interface JiraConfigRow {
   encrypted_token: string | null;
   jira_type: string; // 'cloud' | 'server'
   board_id: string | null;
+  epic_key: string | null; // V12 — epic whose children sync into the project
   auto_sync: number; // SQLite boolean 0|1
   last_synced_at: string | null;
   created_at: string;

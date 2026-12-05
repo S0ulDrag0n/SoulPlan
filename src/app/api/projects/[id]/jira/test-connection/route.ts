@@ -22,7 +22,7 @@ export async function POST(
       boardId: null,
     });
     const result = await client.testConnection();
-    return NextResponse.json(result);
+    return NextResponse.json(result, { status: result.ok ? 200 : 401 });
   } catch (error) {
     if (error instanceof AuthError) {
       return NextResponse.json({ error: error.message }, { status: error.statusCode });

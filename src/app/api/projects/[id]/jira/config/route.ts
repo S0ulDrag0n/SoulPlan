@@ -40,7 +40,7 @@ export async function POST(
 
     const config = await q.createJiraConfig(
       id, body.baseUrl, body.jiraType ?? 'cloud',
-      body.email ?? null, body.apiToken ?? null, body.boardId ?? null
+      body.email ?? null, body.apiToken ?? null, body.boardId ?? null, body.epicKey ?? null
     );
     return NextResponse.json(config);
   } catch (error) {

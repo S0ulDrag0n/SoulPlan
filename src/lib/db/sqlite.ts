@@ -64,6 +64,7 @@ const MIGRATIONS: { version: number; fn: (db: SqlJsDatabase) => void }[] = [
   { version: 9, fn: migrateV9 },
   { version: 10, fn: migrateV10 },
   { version: 11, fn: migrateV11 },
+  { version: 12, fn: migrateV12 },
 ];
 
 function runMigrations(db: SqlJsDatabase): void {
@@ -419,6 +420,17 @@ function migrateV11(db: SqlJsDatabase): void {
   }
   if (!colNames.has('completed_at')) {
     db.run('ALTER TABLE tasks ADD COLUMN completed_at TEXT');
+  }
+}
+
+function migrateV12(db: SqlJsDatabase): void {
+  // jira_config.epic_key — the epic issue whose children the import syncs.
+  // board_id identifies the agile board (sprints); importing by boardId
+  // was wrong: it built JQL 'Epic Link' = <numeric board id>.
+  const cols = getAll(db, 'PRAGMA table_info(jira_config)') as Row[];
+  const colNames = new Set(cols.map(c => c.name as string));
+  if (!colNames.has('epic_key')) {
+    db.run('ALTER TABLE jira_config ADD COLUMN epic_key TEXT');
   }
 }
 
@@ -1044,11 +1056,12 @@ class SqlJsDataAdapter implements IDatabase {
 
   async createJiraConfig(
     id: string, projectId: string, baseUrl: string, jiraType: string,
-    email: string | null, encryptedToken: string | null, boardId: string | null
+    email: string | null, encryptedToken: string | null, boardId: string | null,
+    epicKey: string | null
   ): Promise<JiraConfigRow> {
     this.db.run(
-      'INSERT INTO jira_config (id, project_id, base_url, email, encrypted_token, jira_type, board_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [id, projectId, baseUrl, email, encryptedToken, jiraType, boardId]
+      'INSERT INTO jira_config (id, project_id, base_url, email, encrypted_token, jira_type, board_id, epic_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [id, projectId, baseUrl, email, encryptedToken, jiraType, boardId, epicKey]
     );
     saveToDisk(this.db);
     const row = getOne(this.db, 'SELECT * FROM jira_config WHERE id = ?', [id]);
@@ -1056,7 +1069,7 @@ class SqlJsDataAdapter implements IDatabase {
   }
 
   async updateJiraConfig(id: string, fields: Record<string, unknown>): Promise<void> {
-    const allowedKeys = ['base_url', 'email', 'api_token', 'encrypted_token', 'jira_type', 'board_id', 'auto_sync', 'last_synced_at'] as const;
+    const allowedKeys = ['base_url', 'email', 'api_token', 'encrypted_token', 'jira_type', 'board_id', 'epic_key', 'auto_sync', 'last_synced_at'] as const;
     const sets: string[] = [];
     const values: SqlValue[] = [];
     for (const [key, value] of Object.entries(fields)) {

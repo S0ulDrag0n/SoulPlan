@@ -3,7 +3,7 @@
  * Last-write-wins strategy for v1 — no complex conflict resolution.
  */
 import type { IDatabase } from '../db/adapter';
-import { JiraClient } from './client';
+import { JiraClient, toAdfDoc } from './client';
 import { decryptToken } from './crypto';
 import { toJiraConfig, toJiraSyncLog } from '../transform';
 import { randomUUID } from 'crypto';
@@ -36,10 +36,12 @@ export async function runSync(db: IDatabase, projectId: string): Promise<SyncRes
 
   const result: SyncResult = { imported: 0, exported: 0, skipped: 0, errors: 0, logs: [] };
 
-  // Import: pull Jira issues and update linked tasks
+  // Import: pull Jira issues and update linked tasks. The epic key
+  // (not the board id — that is for the sprints API) selects the import
+  // source; without one, fall back to all recent epics.
   try {
-    const issues = config.boardId
-      ? await client.getEpicIssues(config.boardId)
+    const issues = config.epicKey
+      ? await client.getEpicIssues(config.epicKey)
       : await client.searchEpics();
 
     for (const issue of issues) {
@@ -77,7 +79,7 @@ export async function runSync(db: IDatabase, projectId: string): Promise<SyncRes
           const taskAny = task as unknown as Record<string, unknown>;
           if (taskAny.jira_issue_key) {
             try {
-              await exportTask(db, projectId, client, taskAny.jira_issue_key as string, task as unknown as Record<string, unknown>, result);
+              await exportTask(db, projectId, client, taskAny.jira_issue_key as string, task as unknown as Record<string, unknown>, result, config.jiraType);
               result.exported++;
             } catch (err) {
               result.errors++;
@@ -155,11 +157,20 @@ async function exportTask(
   client: JiraClient,
   jiraKey: string,
   task: Record<string, unknown>,
-  result: SyncResult
+  result: SyncResult,
+  jiraType: 'cloud' | 'server'
 ): Promise<void> {
   const fields: Record<string, unknown> = {};
   if (task.title) fields.summary = task.title;
-  if (task.description !== undefined) fields.description = task.description;
+  // Cloud's description field is Atlassian Document Format — a plain
+  // string is rejected with a 400. Server/DC uses wiki strings. Only push
+  // a description when the task actually has one — pushing null/empty
+  // would CLEAR the Jira description rather than leave it alone.
+  if (typeof task.description === 'string' && task.description.trim()) {
+    fields.description = jiraType === 'cloud'
+      ? toAdfDoc(task.description)
+      : task.description;
+  }
 
   if (Object.keys(fields).length > 0) {
     await client.updateIssue(jiraKey, fields);

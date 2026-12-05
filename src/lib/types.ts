@@ -350,6 +350,8 @@ export interface JiraConfig {
   email: string | null;
   jiraType: JiraType;
   boardId: string | null;
+  /** Epic issue key (e.g. "ABC-12") whose children sync into this project. */
+  epicKey: string | null;
   autoSync: boolean;
   lastSyncedAt: string | null;
   createdAt: string;
@@ -393,6 +395,7 @@ export interface UpdateJiraConfigInput {
   apiToken?: string | null;
   jiraType?: JiraType;
   boardId?: string | null;
+  epicKey?: string | null;
   autoSync?: boolean;
 }
 

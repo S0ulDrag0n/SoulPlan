@@ -1,31 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Icon, type IconName } from './Icon';
 
 interface HeaderMenuProps {
   jiraConfigured: boolean;
   isOwner: boolean;
   hasProject: boolean;
-  releases: { id: string; name: string }[];
   onShare: () => void;
   onActivity: () => void;
   onJiraSync: () => void;
   onJiraConfig: () => void;
-  onAddSticky: () => void;
-  onJumpToRelease: (releaseId: string) => void;
 }
 
 /**
- * The ⋯ overflow menu — everything that isn't part of the everyday work
- * flow or account settings lives here: sharing, project tooling (Jira,
- * activity log), sticky notes, and release jumps.
+ * The ⋯ overflow menu — project tooling only. Board work actions live on
+ * the left of the header; account settings are explicit controls on the
+ * right. Rarely-used project administration lives here.
  */
 export default function HeaderMenu({
-  jiraConfigured, isOwner, hasProject, releases,
-  onShare, onActivity, onJiraSync, onJiraConfig, onAddSticky, onJumpToRelease,
+  jiraConfigured, isOwner, hasProject,
+  onShare, onActivity, onJiraSync, onJiraConfig,
 }: HeaderMenuProps) {
   const [open, setOpen] = useState(false);
+
+  // ESC closes the menu while it's open
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   const items: { key: string; icon: IconName; label: string; onClick: () => void; disabled?: boolean; disabledTitle?: string }[] = [];
   if (hasProject && isOwner) {
@@ -39,12 +44,6 @@ export default function HeaderMenu({
     });
     if (isOwner) {
       items.push({ key: 'jira-config', icon: 'settings', label: 'Configure Jira', onClick: onJiraConfig });
-    }
-    items.push({ key: 'sticky', icon: 'note', label: 'Add sticky note', onClick: onAddSticky });
-  }
-  if (releases.length > 0) {
-    for (const rel of releases) {
-      items.push({ key: `jump-${rel.id}`, icon: 'skip-back', label: `↳ ${rel.name}`, onClick: () => onJumpToRelease(rel.id) });
     }
   }
   if (items.length === 0) return null;
@@ -60,7 +59,8 @@ export default function HeaderMenu({
       </button>
       {open ? (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          {/* Click-outside + ESC both dismiss (transient overlay) */}
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} onKeyDown={() => setOpen(false)} />
           <div className="absolute right-0 top-10 z-50 w-60 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl py-1.5">
             {items.map((item) => (
               <button

@@ -600,6 +600,26 @@ export default function Home() {
             >
               <Icon name="note" className="w-4 h-4" />
             </button>
+            {/* Release navigation — only when panning can't see it all */}
+            {boardState.releases.length > 1 ? (
+              <select
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (v === '__first__' && boardState.releases[0]) scrollToRelease(boardState.releases[0].id);
+                  else if (v) scrollToRelease(v);
+                  e.target.value = '';
+                }}
+                className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[150px]"
+                title="Jump to release"
+                defaultValue=""
+              >
+                <option value="__first__">« First</option>
+                <option value="" disabled>Jump…</option>
+                {boardState.releases.map((rel) => (
+                  <option key={rel.id} value={rel.id}>{rel.name}</option>
+                ))}
+              </select>
+            ) : null}
           </div>
         </div>
 
@@ -634,13 +654,10 @@ export default function Home() {
             jiraConfigured={jiraConfigured}
             isOwner={!!isOwner}
             hasProject={!!(session && selectedProjectId)}
-            releases={boardState.releases.map(rel => ({ id: rel.id, name: rel.name }))}
             onShare={() => setShowShareDialog(true)}
             onActivity={() => setShowActivityLog(true)}
             onJiraSync={() => setShowJiraSync(true)}
             onJiraConfig={() => setShowJiraConfig(true)}
-            onAddSticky={handleAddSticky}
-            onJumpToRelease={scrollToRelease}
           />
         </div>
       </header>

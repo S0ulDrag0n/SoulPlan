@@ -188,8 +188,15 @@ export function DependencyConnectorProvider({
 
   // Compute temp line endpoints:
   // Start: center of the 🔗 connector button
-  // End: mid-left edge of hovered target card, or cursor position
-  const tempLine: { x1: number; y1: number; x2: number; y2: number; toTarget: boolean } | null = connectionMode
+  // End: hovered target card or raw cursor. The target edge + curve side
+  // are chosen so the line leaves/enters through the open gutter instead of
+  // hooking across the card: a drag mostly straight down or up (same
+  // column) exits through the right-hand gutter, a drag across columns
+  // takes the direct edge facing the target.
+  const tempLine: {
+    x1: number; y1: number; x2: number; y2: number;
+    c1x: number; c2x: number; toTarget: boolean;
+  } | null = connectionMode
     ? (() => {
         const handleRect = connectionMode.sourceHandleEl.getBoundingClientRect();
         const x1 = handleRect.left + handleRect.width / 2;
@@ -201,13 +208,22 @@ export function DependencyConnectorProvider({
           );
           if (targetEl) {
             const targetRect = targetEl.getBoundingClientRect();
-            // Snap to mid-left edge of target card
-            const x2 = targetRect.left;
+            const targetCx = targetRect.left + targetRect.width / 2;
+            const comesFromRight = targetCx <= x1 + 90; // same column / target left of source
+            const x2 = comesFromRight ? targetRect.right : targetRect.left;
             const y2 = targetRect.top + targetRect.height / 2;
-            return { x1, y1, x2, y2, toTarget: true };
+            // Both control points on the gutter's X → smooth S with
+            // horizontal tangents, arrowhead landing flush on the card.
+            const lane = comesFromRight ? Math.max(x1, x2) + 40 : Math.min(x1, x2) - 40;
+            return { x1, y1, x2, y2, c1x: lane, c2x: lane, toTarget: true };
           }
         }
-        return cursorPos ? { x1, y1, x2: cursorPos.x, y2: cursorPos.y, toTarget: false } : null;
+        if (cursorPos) {
+          const comesFromRight = cursorPos.x <= x1 + 90;
+          const lane = comesFromRight ? Math.max(x1, cursorPos.x) + 40 : Math.min(x1, cursorPos.x) - 40;
+          return { x1, y1, x2: cursorPos.x, y2: cursorPos.y, c1x: lane, c2x: lane, toTarget: false };
+        }
+        return null;
       })()
     : null;
 
@@ -253,7 +269,7 @@ export function DependencyConnectorProvider({
               </marker>
             </defs>
             <path
-              d={`M ${tempLine.x1} ${tempLine.y1} C ${tempLine.x1 + 80} ${tempLine.y1}, ${tempLine.x2 - 80} ${tempLine.y2}, ${tempLine.x2} ${tempLine.y2}`}
+              d={`M ${tempLine.x1} ${tempLine.y1} C ${tempLine.c1x} ${tempLine.y1}, ${tempLine.c2x} ${tempLine.y2}, ${tempLine.x2} ${tempLine.y2}`}
               fill="none"
               stroke={lineColor}
               strokeWidth="2.5"

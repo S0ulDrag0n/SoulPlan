@@ -91,6 +91,13 @@ interface ComputedLine {
   color: string;
   fromEdge: 'left' | 'right' | 'top' | 'bottom';
   toEdge: 'left' | 'right' | 'top' | 'bottom';
+  /**
+   * Same-column routing: bezier control X (SVG-local coords) for a detour
+   * through the gutter beside the shared column. null = fall back to the
+   * short right-edge loop (only used when the ancestor element, e.g. the
+   * sprint column, can't be resolved).
+   */
+  detourXVp: number | null;
 }
 
 /**
@@ -248,6 +255,9 @@ export default function ConnectionLines({
       const defaultColor = isDark ? '#64748b' : '#94a3b8';
 
       const lines: ComputedLine[] = [];
+      // Channel stagger: per-column counter so multiple same-column lines
+      // that must pass other cards each get their own gutter lane.
+      const channelCounters = new Map<string, number>();
       for (const conn of connections) {
         const fromEl = container.querySelector(conn.fromSelector) as HTMLElement | null;
         const toEl = container.querySelector(conn.toSelector) as HTMLElement | null;
@@ -260,6 +270,7 @@ export default function ConnectionLines({
         // caller's selector. This generalizes the old "same sprint" check
         // for task→task and lets note→anything omit it.
         let sameColumn = false;
+        let detourXVp: number | null = null;
         if (conn.commonAncestorSelector) {
           const fromAnc = fromEl.closest(conn.commonAncestorSelector);
           const toAnc = toEl.closest(conn.commonAncestorSelector);
@@ -268,8 +279,49 @@ export default function ConnectionLines({
 
         const fromEdgeRaw = conn.fromEdge ?? 'auto';
         const toEdgeRaw = conn.toEdge ?? 'auto';
-        const fromEdge = fromEdgeRaw === 'auto' ? autoEdge(fromRect, toRect) : fromEdgeRaw;
-        const toEdge = toEdgeRaw === 'auto' ? autoEdge(toRect, fromRect) : toEdgeRaw;
+        let fromEdge = fromEdgeRaw === 'auto' ? autoEdge(fromRect, toRect) : fromEdgeRaw;
+        let toEdge = toEdgeRaw === 'auto' ? autoEdge(toRect, fromRect) : toEdgeRaw;
+
+        if (sameColumn && conn.commonAncestorSelector) {
+          // ─── Same-column routing ───
+          // Lines between cards stacked in one column must not cut through
+          // the cards in between. Route both endpoints off their RIGHT
+          // edges through the gutter beside the column:
+          //   • Adjacent pair (no other card spans the vertical band between
+          //     them) → tight arc hugging the cards' right edge.
+          //   • Otherwise → horizontal-S channel running in the gutter just
+          //     outside the column border, staggered per line.
+          fromEdge = 'right';
+          toEdge = 'right';
+          const colEl = fromEl.closest(conn.commonAncestorSelector) as HTMLElement | null;
+          const colRight = colEl ? colEl.getBoundingClientRect().right : Math.max(fromRect.right, toRect.right);
+
+          const bandTop = Math.min(fromRect.top, toRect.top);
+          const bandBottom = Math.max(fromRect.bottom, toRect.bottom);
+          let obstructed = false;
+          if (colEl) {
+            for (const el of Array.from(colEl.querySelectorAll('[data-task-id]'))) {
+              if (el === fromEl || el === toEl) continue;
+              const r = (el as HTMLElement).getBoundingClientRect();
+              if (r.top < bandBottom - 4 && r.bottom > bandTop + 4) { obstructed = true; break; }
+            }
+          }
+
+          if (!obstructed) {
+            // Tight arc between the cards
+            detourXVp = Math.max(fromRect.right, toRect.right) + 10;
+          } else {
+            // Gutter channel, staggered when several lines share the column.
+            // The bezier's apex reaches ~75% of the control X, so lanes at
+            // +20/+27/+34 keep the drawn apex inside a ~24px inter-column
+            // gutter; clamped so a very dense column doesn't poke further.
+            const key = colEl?.getAttribute('data-sprint-id') ?? 'column';
+            const idx = Math.min(channelCounters.get(key) ?? 0, 2);
+            channelCounters.set(key, (channelCounters.get(key) ?? 0) + 1);
+            detourXVp = colRight + 20 + idx * 7;
+          }
+        }
+
         const fromPt = edgePoint(fromRect, fromEdge);
         const toPt = edgePoint(toRect, toEdge);
 
@@ -289,6 +341,7 @@ export default function ConnectionLines({
           color: conn.color ?? defaultColor,
           fromEdge,
           toEdge,
+          detourXVp: detourXVp === null ? null : detourXVp - cur.left,
         });
       }
 
@@ -296,7 +349,18 @@ export default function ConnectionLines({
         let pathD: string;
         let p2: number[], p3: number[];
 
-        if (line.sameColumn) {
+        if (line.sameColumn && line.detourXVp !== null) {
+          // Right-edge detour: leave the source horizontally, run through the
+          // gutter lane, re-enter the target horizontally. Both control
+          // points sit on the lane's X, giving a clean S with horizontal
+          // tangents at both ends — the arrowhead lands flush on the card.
+          const detour = line.detourXVp;
+          const p0 = [line.x1, line.y1];
+          p2 = [detour, line.y2];
+          p3 = [line.x2, line.y2];
+          pathD = `M ${p0[0]} ${p0[1]} C ${detour} ${line.y1}, ${detour} ${line.y2}, ${p3[0]} ${p3[1]}`;
+        } else if (line.sameColumn) {
+          // Fallback (ancestor unresolvable): the old short right loop.
           const loopWidth = 60;
           const p0 = [line.x1, line.y1];
           const p1c = [line.x1 + loopWidth, line.y1];
@@ -306,10 +370,12 @@ export default function ConnectionLines({
         } else {
           // Control points extend in the direction of each endpoint's edge,
           // so the curve leaves the source and enters the target perpendicular
-          // to the chosen edge.
+          // to the chosen edge. Clamped so very long cross-board lines don't
+          // bow half-way across the canvas.
           const dx = line.x2 - line.x1;
           const dy = line.y2 - line.y1;
-          const cpOffset = Math.max(Math.sqrt(dx * dx + dy * dy) * 0.4, 50);
+          const distance = Math.max(Math.sqrt(dx * dx + dy * dy) * 0.4, 50);
+          const cpOffset = Math.min(distance, 170);
           const p0 = [line.x1, line.y1];
           const p1c =
             line.fromEdge === 'right'  ? [line.x1 + cpOffset, line.y1] :

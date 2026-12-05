@@ -188,11 +188,12 @@ export function DependencyConnectorProvider({
 
   // Compute temp line endpoints:
   // Start: center of the 🔗 connector button
-  // End: hovered target card or raw cursor. The target edge + curve side
-  // are chosen so the line leaves/enters through the open gutter instead of
-  // hooking across the card: a drag mostly straight down or up (same
-  // column) exits through the right-hand gutter, a drag across columns
-  // takes the direct edge facing the target.
+  // End: hovered target card or raw cursor. Edge + curve side follow the
+  // drag direction relative to the source CARD's center (the handle hangs
+  // off the card's bottom-right, so the handle alone would misjudge):
+  //   • same column or slightly right → left waterfall lane
+  //   • clearly right → target's left edge, direct S
+  //   • clearly left → target's right edge, direct S
   const tempLine: {
     x1: number; y1: number; x2: number; y2: number;
     c1x: number; c2x: number; toTarget: boolean;
@@ -201,6 +202,10 @@ export function DependencyConnectorProvider({
         const handleRect = connectionMode.sourceHandleEl.getBoundingClientRect();
         const x1 = handleRect.left + handleRect.width / 2;
         const y1 = handleRect.top + handleRect.height / 2;
+        const sourceCard = connectionMode.sourceHandleEl.closest('[data-task-id]') as HTMLElement | null;
+        const sourceCx = sourceCard
+          ? sourceCard.getBoundingClientRect().left + sourceCard.getBoundingClientRect().width / 2
+          : x1;
 
         if (hoveredTaskId && containerRef.current) {
           const targetEl = containerRef.current.querySelector(
@@ -208,18 +213,25 @@ export function DependencyConnectorProvider({
           );
           if (targetEl) {
             const targetRect = targetEl.getBoundingClientRect();
-            const targetCx = targetRect.left + targetRect.width / 2;
-            const comesFromRight = targetCx <= x1 + 90; // same column / target left of source
-            const x2 = comesFromRight ? targetRect.right : targetRect.left;
+            const dx = targetRect.left + targetRect.width / 2 - sourceCx;
+            if (dx < -60) {
+              // Target clearly to the left: enter its right edge
+              const x2 = targetRect.right;
+              const y2 = targetRect.top + targetRect.height / 2;
+              return { x1, y1, x2, y2, c1x: x1 - 60, c2x: x2 + 60, toTarget: true };
+            }
+            // Same column (waterfall lane) or to the right: enter the left edge
+            const x2 = targetRect.left;
             const y2 = targetRect.top + targetRect.height / 2;
-            // Both control points on the gutter's X → smooth S with
-            // horizontal tangents, arrowhead landing flush on the card.
-            const lane = comesFromRight ? Math.max(x1, x2) + 40 : Math.min(x1, x2) - 40;
-            return { x1, y1, x2, y2, c1x: lane, c2x: lane, toTarget: true };
+            if (Math.abs(dx) <= 60) {
+              const lane = Math.min(x1, x2) - 40;
+              return { x1, y1, x2, y2, c1x: lane, c2x: lane, toTarget: true };
+            }
+            return { x1, y1, x2, y2, c1x: x1 + 60, c2x: x2 - 60, toTarget: true };
           }
         }
         if (cursorPos) {
-          const comesFromRight = cursorPos.x <= x1 + 90;
+          const comesFromRight = cursorPos.x <= x1 - 60;
           const lane = comesFromRight ? Math.max(x1, cursorPos.x) + 40 : Math.min(x1, cursorPos.x) - 40;
           return { x1, y1, x2: cursorPos.x, y2: cursorPos.y, c1x: lane, c2x: lane, toTarget: false };
         }

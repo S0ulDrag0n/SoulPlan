@@ -52,6 +52,18 @@ export default function SprintColumn({
     }
   }
 
+  // ─── Waterfall cascade ────────────────────────────────────
+  // When a sprint has dependencies between its own tasks, stagger each card
+  // a step further right (capped) than the one above it. The staircase opens
+  // a diagonal lane on the left through which dep lines fall — no crossings,
+  // no crowded gutters. Sprints without internal deps stay flat.
+  const taskIdsSet = new Set(taskIds);
+  const internalDepCount = dependencies.filter(
+    (d) => taskIdsSet.has(d.fromTaskId) && taskIdsSet.has(d.toTaskId)
+  ).length;
+  const cascade = internalDepCount > 0 && tasks.length > 1;
+  const indentFor = (index: number) => (cascade ? Math.min(index, 3) * 10 : 0);
+
   return (
     <div
       ref={setNodeRef}
@@ -117,7 +129,7 @@ export default function SprintColumn({
       {/* Sortable tasks */}
       <div className="flex-1 px-3 py-2 min-h-[80px]">
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
-          {tasks.map((task) => {
+          {tasks.map((task, index) => {
             const blockingDeps = dependencies.filter(d => d.fromTaskId === task.id);
             const blockedByDeps = dependencies.filter(d => d.toTaskId === task.id);
             return (
@@ -134,6 +146,7 @@ export default function SprintColumn({
                 editingBy={editingByTask?.get(task.id) ?? null}
                 assigneeName={task.assigneeId ? memberMap.get(task.assigneeId) ?? null : null}
                 onMatch={onMatchTasks}
+                indent={indentFor(index)}
               />
             );
           })}

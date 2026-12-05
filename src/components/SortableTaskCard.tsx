@@ -20,6 +20,8 @@ interface SortableTaskCardProps {
   editingBy?: string | null;
   assigneeName?: string | null;
   onMatch?: (task: Task) => void;
+  /** Waterfall cascade: horizontal offset from the column's left edge. */
+  indent?: number;
 }
 
 function getInitials(name: string): string {
@@ -37,7 +39,7 @@ function colorFromString(str: string): string {
 
 export default function SortableTaskCard({
   task, blockingDeps = [], blockedByDeps = [], onEdit, onDelete, onJumpToTask, onSelect,
-  dimmed = false, editingBy = null, assigneeName = null, onMatch,
+  dimmed = false, editingBy = null, assigneeName = null, onMatch, indent = 0,
 }: SortableTaskCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id, data: { type: 'task', task } });
   const { connectionMode, hoveredTaskId, invalidHover, startConnection, taskTitle } = useDependencyConnector();
@@ -55,6 +57,7 @@ export default function SortableTaskCard({
     transition: isDragging ? 'none' : transition,
     opacity: isDragging ? 0 : dimmed ? 0.3 : recede ? 0.35 : 1,
     filter: recede ? 'saturate(0.6)' : undefined,
+    marginLeft: indent,
     borderLeft: `4px solid ${task.color}`,
   };
 

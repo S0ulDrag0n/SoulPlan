@@ -255,9 +255,6 @@ export default function ConnectionLines({
       const defaultColor = isDark ? '#64748b' : '#94a3b8';
 
       const lines: ComputedLine[] = [];
-      // Channel stagger: per-column counter so multiple same-column lines
-      // that must pass other cards each get their own gutter lane.
-      const channelCounters = new Map<string, number>();
       for (const conn of connections) {
         const fromEl = container.querySelector(conn.fromSelector) as HTMLElement | null;
         const toEl = container.querySelector(conn.toSelector) as HTMLElement | null;
@@ -283,42 +280,28 @@ export default function ConnectionLines({
         let toEdge = toEdgeRaw === 'auto' ? autoEdge(toRect, fromRect) : toEdgeRaw;
 
         if (sameColumn && conn.commonAncestorSelector) {
-          // ─── Same-column routing ───
-          // Lines between cards stacked in one column must not cut through
-          // the cards in between. Route both endpoints off their RIGHT
-          // edges through the gutter beside the column:
-          //   • Adjacent pair (no other card spans the vertical band between
-          //     them) → tight arc hugging the cards' right edge.
-          //   • Otherwise → horizontal-S channel running in the gutter just
-          //     outside the column border, staggered per line.
-          fromEdge = 'right';
-          toEdge = 'right';
+          // ─── Waterfall routing ───
+          // SprintColumn cascades cards diagonally (each a step right of the
+          // one above) whenever the sprint has internal deps, which opens a
+          // clear lane beside each card's left edge. Lines fall down that
+          // lane: source's left edge → lane → target's left edge, entering
+          // both cards horizontally.
+          fromEdge = 'left';
+          toEdge = 'left';
           const colEl = fromEl.closest(conn.commonAncestorSelector) as HTMLElement | null;
-          const colRight = colEl ? colEl.getBoundingClientRect().right : Math.max(fromRect.right, toRect.right);
-
-          const bandTop = Math.min(fromRect.top, toRect.top);
-          const bandBottom = Math.max(fromRect.bottom, toRect.bottom);
-          let obstructed = false;
-          if (colEl) {
-            for (const el of Array.from(colEl.querySelectorAll('[data-task-id]'))) {
-              if (el === fromEl || el === toEl) continue;
-              const r = (el as HTMLElement).getBoundingClientRect();
-              if (r.top < bandBottom - 4 && r.bottom > bandTop + 4) { obstructed = true; break; }
-            }
-          }
-
-          if (!obstructed) {
-            // Tight arc between the cards
-            detourXVp = Math.max(fromRect.right, toRect.right) + 10;
+          const upward = toRect.top < fromRect.top - 2;
+          if (upward) {
+            // Target sits ABOVE the source: cards between them cascade LEFT
+            // of the source's lane, so run through the gutter left of the
+            // column instead, which nothing can encroach on.
+            detourXVp =
+              (colEl ? colEl.getBoundingClientRect().left : Math.min(fromRect.left, toRect.left)) - 12;
           } else {
-            // Gutter channel, staggered when several lines share the column.
-            // The bezier's apex reaches ~75% of the control X, so lanes at
-            // +20/+27/+34 keep the drawn apex inside a ~24px inter-column
-            // gutter; clamped so a very dense column doesn't poke further.
-            const key = colEl?.getAttribute('data-sprint-id') ?? 'column';
-            const idx = Math.min(channelCounters.get(key) ?? 0, 2);
-            channelCounters.set(key, (channelCounters.get(key) ?? 0) + 1);
-            detourXVp = colRight + 20 + idx * 7;
+            // Waterfall lane beside the source card's left edge — lower
+            // cards are indented further right, so the lane stays clear all
+            // the way down. Several deps from one source share a trunk
+            // segment, which reads as intentional bus routing.
+            detourXVp = fromRect.left - 8;
           }
         }
 

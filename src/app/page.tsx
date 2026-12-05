@@ -512,7 +512,7 @@ export default function Home() {
   if (authLoading || (loading && !boardState)) {
     return (
     <div className="h-screen flex flex-col bg-gray-100 dark:bg-gray-900">
-      <div className="h-16 glass-header border-b border-gray-200 dark:border-gray-700 shrink-0" />
+      <div className="h-14 glass-header border-b border-gray-200 dark:border-gray-700 shrink-0" />
       <div className="flex-1 p-8 space-y-4">
         <div className="h-8 w-48 shimmer rounded-lg" />
         <div className="flex gap-4">
@@ -541,7 +541,7 @@ export default function Home() {
           )}
         </div>
         {/* Minimal header with just project switcher + logout */}
-        <div className="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center justify-between">
+        <div className="fixed top-0 left-0 right-0 glass-header border-b border-gray-200 dark:border-gray-700 px-4 h-14 flex items-center justify-between">
           <ProjectSwitcher currentProjectId={selectedProjectId} onSelectProject={handleSelectProject} />
           <div className="flex items-center gap-3">
             {session && (
@@ -577,30 +577,40 @@ export default function Home() {
           {mutationError}
         </div>
       ) : null}
-      {/* Header */}
-      <header className="glass-header border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-4">
+      {/* Header — single 56px row: identity | search | actions */}
+      <header className="glass-header border-b border-gray-200 dark:border-gray-700 px-4 h-14 flex items-center gap-3 shrink-0">
+        {/* Left: project + board identity */}
+        <div className="flex items-center gap-3 shrink-0">
           <ProjectSwitcher currentProjectId={selectedProjectId} onSelectProject={handleSelectProject} />
+          <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
           <BoardTitle boardState={boardState} isOwner={isOwner} onRename={handleRenameBoard} />
-          {session && selectedProjectId ? (
-            <SearchBar projectId={selectedProjectId} onJumpToTask={handleJumpToTask} />
-          ) : null}
-          {session && selectedProjectId && boardState && boardState.releases.length > 0 ? (
-            <FilterBar filter={taskFilter} onChange={setTaskFilter} sprints={allSprints.map(s => ({ id: s.id, name: s.name }))} />
-          ) : null}
         </div>
-        <div className="flex items-center gap-1.5">
-          {saving ? <span className="text-sm text-gray-400 dark:text-gray-500">Saving...</span> : null}
+
+        {/* Center: search + filter, constrained and centered */}
+        <div className="flex-1 flex justify-center min-w-0">
+          <div className="flex items-center gap-2 w-full max-w-md justify-end">
+            {session && selectedProjectId ? (
+              <SearchBar projectId={selectedProjectId} onJumpToTask={handleJumpToTask} />
+            ) : null}
+            {session && selectedProjectId && boardState && boardState.releases.length > 0 ? (
+              <FilterBar filter={taskFilter} onChange={setTaskFilter} sprints={allSprints.map(s => ({ id: s.id, name: s.name }))} />
+            ) : null}
+          </div>
+        </div>
+
+        {/* Right: presence + tools + identity + actions */}
+        <div className="flex items-center gap-1 shrink-0">
+          {saving ? <span className="text-xs text-gray-400 dark:text-gray-500 mr-1 animate-pulse">Saving…</span> : null}
           {session && selectedProjectId ? (
             <PresenceBar presence={presence} selfMemberId={session.memberId} />
           ) : null}
           {session && selectedProjectId && isOwner ? (
             <button
               onClick={() => setShowShareDialog(true)}
-              className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
               title="Share this project"
             >
-              <Icon name="share" className="w-4 h-4" /> Share
+              <Icon name="share" className="w-4 h-4" />
             </button>
           ) : null}
           {session && selectedProjectId ? (
@@ -632,46 +642,47 @@ export default function Home() {
             </>
           ) : null}
           {session ? (
-            <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">{session.displayName}</span>
+            <div className="flex items-center gap-1.5 ml-1 shrink-0" title={session.displayName}>
+              <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-[10px] font-bold inline-flex items-center justify-center">
+                {session.displayName.trim().slice(0, 2).toUpperCase()}
+              </span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 hidden xl:inline max-w-[10ch] truncate">{session.displayName}</span>
+            </div>
           ) : null}
           <ThemeToggle />
           <div className="w-px h-5 bg-gray-200 dark:bg-gray-700 mx-1" aria-hidden="true" />
           <button
             onClick={handleAddSticky}
-            className="h-8 px-2.5 inline-flex items-center gap-1 rounded-lg text-sm font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
             title="Add a sticky note anywhere on the board"
           >
-            <Icon name="plus" className="w-4 h-4" /> Sticky
+            <Icon name="note" className="w-4 h-4" />
           </button>
           <button
             onClick={handleAddRelease}
-            className="h-8 px-3 inline-flex items-center gap-1 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
+            className="h-8 px-3 inline-flex items-center gap-1 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm mr-1"
           >
             <Icon name="plus" className="w-4 h-4" /> Release
           </button>
-          {/* Release quick-nav: jump to any release */}
+          {/* Release quick-nav: jump to first / any release */}
           {boardState.releases.length > 0 ? (
-            <div className="flex items-center gap-1">
-              {boardState.releases.length > 1 ? (
-                <button
-                  onClick={() => boardState.releases[0] && scrollToRelease(boardState.releases[0].id)}
-                  className="px-2 py-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-                  title="Jump to first release"
-                >
-                  <Icon name="skip-back" className="w-4 h-4" /> First
-                </button>
-              ) : null}
-              <select
-                onChange={(e) => { if (e.target.value) scrollToRelease(e.target.value); e.target.value = ''; }}
-                className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer"
-                defaultValue=""
-              >
-                <option value="" disabled>Jump to release…</option>
-                {boardState.releases.map((rel) => (
-                  <option key={rel.id} value={rel.id}>{rel.name}</option>
-                ))}
-              </select>
-            </div>
+            <select
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === '__first__' && boardState.releases[0]) scrollToRelease(boardState.releases[0].id);
+                else if (v) scrollToRelease(v);
+                e.target.value = '';
+              }}
+              className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[150px]"
+              title="Jump to release"
+              defaultValue=""
+            >
+              {boardState.releases.length > 1 ? <option value="__first__">« First release</option> : null}
+              <option value="" disabled>Jump to…</option>
+              {boardState.releases.map((rel) => (
+                <option key={rel.id} value={rel.id}>{rel.name}</option>
+              ))}
+            </select>
           ) : null}
         </div>
       </header>

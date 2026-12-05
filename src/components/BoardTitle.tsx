@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import type { BoardState } from '@/lib/types';
+import { Icon } from './Icon';
 
 interface BoardTitleProps {
   boardState: BoardState;
@@ -73,39 +74,37 @@ export default function BoardTitle({ boardState, isOwner, onRename }: BoardTitle
 
   if (editing) {
     return (
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-0">
         <input
           ref={inputRef}
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={handleSave}
           onKeyDown={handleKeyDown}
-          className="text-2xl font-bold text-gray-800 dark:text-gray-100 bg-transparent border-b-2 border-blue-400 outline-none max-w-xs"
+          className="text-base font-semibold text-gray-800 dark:text-gray-100 bg-transparent border-b-2 border-blue-400 outline-none max-w-xs"
         />
-        {stats && <span className="text-xs text-gray-400 dark:text-gray-500">{stats}</span>}
+        {stats && <span className="text-[11px] text-gray-400 dark:text-gray-500">{stats}</span>}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-0.5">
-      <div className="flex items-center gap-2">
-        <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+    <div className="flex flex-col gap-0">
+      <div className="flex items-center gap-1.5">
+        <h1 className="text-base font-semibold text-gray-800 dark:text-gray-100 leading-tight">
           {boardState.board.name}
         </h1>
         {isOwner && (
           <button
             onClick={() => setEditing(true)}
-            className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors"
+            className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors shrink-0"
             title="Rename board"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM2 10l8-8 6 6-8 8H2v-6z" transform="translate(-1 -1)" />
-            </svg>
+            <Icon name="edit" className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
-      {stats && <span className="text-xs text-gray-400 dark:text-gray-500">{stats}</span>}
+      {stats && <span className="text-[11px] text-gray-400 dark:text-gray-500 leading-tight">{stats}</span>}
     </div>
   );
 }

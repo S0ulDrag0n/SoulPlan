@@ -31,6 +31,7 @@ import SearchBar from '@/components/SearchBar';
 import FilterBar from '@/components/FilterBar';
 import { Icon } from '@/components/Icon';
 import HeaderMenu from '@/components/HeaderMenu';
+import UserMenu from '@/components/UserMenu';
 import { applyTaskFilter } from '@/lib/filter';
 import { useAuth } from '@/components/AuthProvider';
 import { useBoard } from '@/hooks/useBoard';
@@ -659,12 +660,7 @@ export default function Home() {
             <PresenceBar presence={presence} selfMemberId={session.memberId} />
           ) : null}
           {session ? (
-            <div className="flex items-center gap-1.5 ml-1 shrink-0" title={session.displayName}>
-              <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-[10px] font-bold inline-flex items-center justify-center">
-                {session.displayName.trim().slice(0, 2).toUpperCase()}
-              </span>
-              <span className="text-xs text-gray-500 dark:text-gray-400 hidden xl:inline max-w-[10ch] truncate">{session.displayName}</span>
-            </div>
+            <UserMenu session={session} />
           ) : null}
           <ThemeToggle />
           <HeaderMenu

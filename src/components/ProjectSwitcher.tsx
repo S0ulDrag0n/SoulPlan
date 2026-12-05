@@ -12,7 +12,7 @@ interface ProjectSwitcherProps {
 }
 
 export default function ProjectSwitcher({ currentProjectId, onSelectProject }: ProjectSwitcherProps) {
-  const { session, logout } = useAuth();
+  const { session } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [archivedProjects, setArchivedProjects] = useState<Project[]>([]);
   const [open, setOpen] = useState(false);
@@ -275,19 +275,6 @@ export default function ProjectSwitcher({ currentProjectId, onSelectProject }: P
                   )}
                 </>
               )}
-
-              {/* User info + logout */}
-              <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700 px-3 py-2 flex items-center justify-between">
-                <div className="text-xs text-gray-400 dark:text-gray-500">
-                  {session?.displayName} ({session?.memberType})
-                </div>
-                <button
-                  onClick={() => { logout(); }}
-                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400"
-                >
-                  Logout
-                </button>
-              </div>
             </div>
           </div>
         </>

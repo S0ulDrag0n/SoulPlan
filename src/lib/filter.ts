@@ -22,6 +22,7 @@ export function applyTaskFilter(
       for (const task of sprint.tasks) {
         if (hasSprint && task.sprintId !== filter.sprintId) continue;
         if (hasStatus && task.status !== filter.status) continue;
+        if (hasJira && !task.jiraIssueKey) continue;
         matching.add(task.id);
       }
     }

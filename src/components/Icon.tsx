@@ -27,11 +27,9 @@ export type IconName =
   | 'note'
   | 'user'
   | 'hand'
-  | 'skip-back'
   | 'filter'
   | 'plus'
   | 'calendar'
-  | 'flag'
   | 'sync'
   | 'settings'
   | 'ellipsis'
@@ -155,12 +153,6 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M10 10.5V6a2 2 0 0 0-4 0v8c0 2.5 1.5 5 5 5h3c2.5 0 4-1.5 4-4l1-2" />
     </>
   ),
-  'skip-back': (
-    <>
-      <polygon points="19 20 9 12 19 4 19 20" />
-      <line x1="5" x2="5" y1="19" y2="5" />
-    </>
-  ),
   filter: <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />,
   plus: (
     <>
@@ -172,11 +164,6 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <rect width="18" height="18" x="3" y="4" rx="2" />
       <path d="M3 10h18M8 2v4M16 2v4" />
-    </>
-  ),
-  flag: (
-    <>
-      <path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2 1 1 0 0 1 1.4.8v10a1 1 0 0 1-.4.8A6 6 0 0 1 18 14c-3 0-5-2-8-2a6 6 0 0 0-3.6 1.2A1 1 0 0 1 4 14" />
     </>
   ),
 };

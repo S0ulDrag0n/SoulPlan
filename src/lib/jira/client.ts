@@ -220,19 +220,6 @@ export class JiraClient {
     return data.map(this.mapIssue);
   }
 
-  async getIssue(key: string): Promise<JiraIssue> {
-    const data = await this.request(`/rest/api/2/issue/${key}`) as JiraApiIssue;
-    return this.mapIssue(data);
-  }
-
-  async createIssue(fields: Record<string, unknown>): Promise<{ id: string; key: string }> {
-    const data = await this.request('/rest/api/2/issue', {
-      method: 'POST',
-      body: JSON.stringify({ fields }),
-    }) as { id: string; key: string };
-    return data;
-  }
-
   async updateIssue(key: string, fields: Record<string, unknown>): Promise<void> {
     await this.request(`/rest/api/2/issue/${key}`, {
       method: 'PUT',
@@ -245,11 +232,6 @@ export class JiraClient {
   async getFields(): Promise<{ id: string; name: string; custom: boolean }[]> {
     const data = await this.request('/rest/api/2/field') as { id: string; name: string; custom: boolean }[];
     return data;
-  }
-
-  /** Returns the account behind the credentials (auth-required endpoint). */
-  async getMyself(): Promise<unknown> {
-    return this.request('/rest/api/2/myself');
   }
 
   // ─── Issue mapping ──────────────────────────────────────

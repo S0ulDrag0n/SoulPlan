@@ -23,7 +23,6 @@ interface DependencyConnectorState {
 interface DependencyConnectorContextValue extends DependencyConnectorState {
   startConnection: (taskId: string, handleEl: HTMLElement) => void;
   cancelConnection: () => void;
-  setHoveredTaskId: (id: string | null) => void;
   containerRef: React.RefObject<HTMLElement | null>;
   /** Resolve a task id to its human-readable title (for tooltips). */
   taskTitle: (taskId: string) => string;
@@ -256,7 +255,6 @@ export function DependencyConnectorProvider({
         invalidHover,
         startConnection,
         cancelConnection,
-        setHoveredTaskId,
         containerRef,
         taskTitle,
       }}

@@ -90,6 +90,8 @@ export interface Sprint {
 
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type TaskStatus = 'todo' | 'in-progress' | 'done';
+/** 'task' = concrete deliverable; 'spike' = timeboxed investigation of an unknown. */
+export type TaskKind = 'task' | 'spike';
 
 export interface Task {
   id: string;
@@ -106,6 +108,7 @@ export interface Task {
   updatedAt: string | null;
   status: TaskStatus;
   completedAt: string | null;
+  kind: TaskKind;
   jiraIssueKey?: string | null;
   jiraIssueId?: string | null;
   jiraStatus?: string | null;
@@ -175,6 +178,7 @@ export interface CreateTaskInput {
   completedAt?: string | null;
   assigneeId?: string | null;
   priority?: TaskPriority;
+  kind?: TaskKind;
 }
 
 /** Input shape for updating a task — all fields optional except id */
@@ -191,6 +195,7 @@ export interface UpdateTaskInput {
   priority?: TaskPriority;
   status?: TaskStatus;
   completedAt?: string | null;
+  kind?: TaskKind;
 }
 
 /** Input shape for creating a release */
@@ -337,6 +342,18 @@ export interface BurndownData {
   idealLine: { day: number; date: string; remaining: number }[];
   actualLine: { day: number; date: string; remaining: number }[];
   tasks: { id: string; title: string; estimate: number; status: string; isCritical: boolean; createdAt: string; completedAt: string | null }[];
+}
+
+// ─── AI breakdown types ──────────────────────────────────────
+
+/** One proposed task from an AI project-idea breakdown. */
+export interface BreakdownTask {
+  title: string;
+  description: string;
+  kind: TaskKind;
+  estimate: number;
+  /** For spikes: the concrete unknown this spike resolves. */
+  unknowns?: string | null;
 }
 
 // ─── Jira types ──────────────────────────────────────────────

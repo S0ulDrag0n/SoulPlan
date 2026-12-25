@@ -100,6 +100,7 @@ export interface TaskRow {
   updated_at: string | null;
   status: string; // 'todo' | 'in-progress' | 'done'
   completed_at: string | null;
+  kind: string; // 'task' | 'spike' (V13)
 }
 
 export interface DependencyRow {

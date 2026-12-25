@@ -108,7 +108,7 @@ export default function PanCanvas({ children, className = '', panRef, jumpTo, on
 
   return (
     <div
-      className={`relative overflow-hidden select-none ${className}`}
+      className={`relative overflow-hidden select-none app-canvas ${className}`}
       style={cursorStyle ? { cursor: cursorStyle } : undefined}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

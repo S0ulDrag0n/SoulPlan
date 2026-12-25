@@ -72,10 +72,10 @@ export default function SprintColumn({
     <div
       ref={setNodeRef}
       data-sprint-id={sprint.id}
-      className={`flex flex-col rounded-xl border-2 transition-colors ${
+      className={`flex flex-col rounded-2xl border transition-colors ${
         isOver
-          ? 'border-blue-400 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/30'
-          : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50'
+          ? 'border-blue-400 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-900/20'
+          : 'border-black/[0.06] dark:border-white/[0.06] bg-gray-100/60 dark:bg-gray-800/40'
       }`}
       style={{
         borderLeft: `4px solid ${accentColor}`,
@@ -88,7 +88,7 @@ export default function SprintColumn({
       }}
     >
       {/* Sprint header */}
-      <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-t-xl">
+      <div className="px-3 py-2.5 border-b border-black/[0.05] dark:border-white/[0.05] bg-white dark:bg-gray-800 rounded-t-2xl">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 truncate">{sprint.name}</h3>
           <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded shrink-0">
@@ -177,7 +177,7 @@ export default function SprintColumn({
       {/* Dashed add-task card at bottom */}
       <button
         onClick={() => onAddTask(sprint.id)}
-        className="mx-3 mb-3 py-2 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-gray-400 dark:text-gray-500 hover:border-blue-400 dark:hover:border-blue-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors text-sm font-medium inline-flex items-center gap-1 justify-center"
+        className="mx-3 mb-3 py-2 border border-dashed border-gray-300 dark:border-gray-600 rounded-xl text-gray-400 dark:text-gray-500 hover:border-blue-400 dark:hover:border-blue-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-white/60 dark:hover:bg-gray-800/60 transition-colors text-sm font-medium inline-flex items-center gap-1 justify-center"
       >
         <Icon name="plus" className="w-4 h-4" /> Task
       </button>

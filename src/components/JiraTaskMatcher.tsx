@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { searchJiraEpics, fetchEpicIssues, linkJiraEntity } from '@/lib/api';
 import type { JiraIssue } from '@/lib/types';
+import { Icon } from './Icon';
 
 interface Props {
   projectId: string;
@@ -63,7 +64,7 @@ export function JiraTaskMatcher({ projectId, taskId, taskTitle, isOpen, onClose,
       <div className="bg-white dark:bg-slate-800 rounded-lg p-6 w-full max-w-lg max-h-[80vh] overflow-y-auto space-y-4" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Link to Jira Issue</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><Icon name="close" className="w-5 h-5" /></button>
         </div>
 
         <div className="text-sm text-slate-500">

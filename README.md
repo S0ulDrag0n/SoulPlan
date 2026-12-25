@@ -18,11 +18,15 @@ Open source visual planning software for sprint and release management.
 - **Sticky notes** — free-floating notes with polymorphic connections to tasks, sprints, or releases
 - **Miro-style pan canvas** — space+drag or middle-click to pan around the board
 - **Dark mode** — light / dark / system toggle with FOUC prevention
+- **AI task breakdown** — describe a project idea and get a reviewed backlog of work tasks and spikes (timeboxed investigations of unknowns), editable before adding to a sprint
+- **Burndown chart** — per-sprint ideal vs actual burn on task completion, with pace badge
+- **Jira integration** — per-project Jira Cloud/Server config, epic import, two-way sync, auto-sync scheduler
 
 ## Tech Stack
 
 - **Next.js 16** + React 19 + TypeScript
 - **Tailwind CSS v4** for styling
+- **Lucide** icon set
 - **@dnd-kit** for drag-and-drop
 - **sql.js** (WASM SQLite) for persistence — runs entirely in the browser, no external DB needed
 - **SSE** (Server-Sent Events) for realtime collaboration
@@ -36,6 +40,18 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Register an account or join an existing project via a share link.
+
+### AI breakdown (optional)
+
+The **AI breakdown** button (header sparkles icon) turns a project idea into proposed work tasks and spikes for unknowns. It talks to any OpenAI-compatible chat-completions endpoint. Configure it with environment variables:
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `SOULPLAN_AI_API_KEY` | yes | — | Bearer token for the endpoint (feature is hidden behind a 503 message without it) |
+| `SOULPLAN_AI_BASE_URL` | no | `https://api.openai.com/v1` | Any OpenAI-compatible base URL (OpenAI, OpenRouter, Ollama, LM Studio…) |
+| `SOULPLAN_AI_MODEL` | no | `gpt-4o-mini` | Model id |
+
+Example: `SOULPLAN_AI_API_KEY=sk-… npm run dev`. Other useful env vars: `SOULPLAN_ENCRYPTION_KEY` (Jira token encryption), `SOULPLAN_JIRA_SCHEDULER=off` (disable auto-sync polling).
 
 ## Testing
 

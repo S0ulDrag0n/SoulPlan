@@ -82,28 +82,32 @@ describe('Task queries', () => {
   });
   afterEach(() => setup.cleanup());
 
-  it('createTask persists optional fields (estimate, color, priority)', async () => {
+  it('createTask persists optional fields (estimate, color, priority, kind)', async () => {
     const task = await queries.createTask({
       sprintId,
       title: 'With fields',
       estimate: 5,
       color: '#f59e0b',
       priority: 'high',
+      kind: 'spike',
     });
     expect(task.estimate).toBe(5);
     expect(task.color).toBe('#f59e0b');
     expect(task.priority).toBe('high');
+    expect(task.kind).toBe('spike');
 
     // Round-trips through the DB, not just the in-memory return value
     const fetched = await queries.getTaskDetail(task.id);
     expect(fetched!.estimate).toBe(5);
     expect(fetched!.color).toBe('#f59e0b');
     expect(fetched!.priority).toBe('high');
+    expect(fetched!.kind).toBe('spike');
   });
 
-  it('createTask defaults estimate to 0 when omitted', async () => {
+  it('createTask defaults estimate to 0 and kind to task when omitted', async () => {
     const task = await queries.createTask({ sprintId, title: 'Bare' });
     expect(task.estimate).toBe(0);
+    expect(task.kind).toBe('task');
   });
 
   it('createTask stamps completed_at when created as done', async () => {

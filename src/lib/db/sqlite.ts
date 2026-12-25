@@ -65,6 +65,7 @@ const MIGRATIONS: { version: number; fn: (db: SqlJsDatabase) => void }[] = [
   { version: 10, fn: migrateV10 },
   { version: 11, fn: migrateV11 },
   { version: 12, fn: migrateV12 },
+  { version: 13, fn: migrateV13 },
 ];
 
 function runMigrations(db: SqlJsDatabase): void {
@@ -431,6 +432,16 @@ function migrateV12(db: SqlJsDatabase): void {
   const colNames = new Set(cols.map(c => c.name as string));
   if (!colNames.has('epic_key')) {
     db.run('ALTER TABLE jira_config ADD COLUMN epic_key TEXT');
+  }
+}
+
+function migrateV13(db: SqlJsDatabase): void {
+  // tasks.kind — 'task' (concrete work) | 'spike' (timeboxed investigation
+  // to resolve an unknown). Used by the AI breakdown and shown as a badge.
+  const cols = getAll(db, 'PRAGMA table_info(tasks)') as Row[];
+  const colNames = new Set(cols.map(c => c.name as string));
+  if (!colNames.has('kind')) {
+    db.run("ALTER TABLE tasks ADD COLUMN kind TEXT NOT NULL DEFAULT 'task'");
   }
 }
 
@@ -846,7 +857,7 @@ class SqlJsDataAdapter implements IDatabase {
   }
 
   async updateTask(id: string, fields: Record<string, unknown>): Promise<void> {
-    const allowedKeys = ['title', 'description', 'estimate', 'color', 'is_critical', 'sprint_id', 'position', 'assignee_id', 'priority', 'status', 'completed_at', 'jira_issue_key', 'jira_issue_id', 'jira_status'] as const;
+    const allowedKeys = ['title', 'description', 'estimate', 'color', 'is_critical', 'sprint_id', 'position', 'assignee_id', 'priority', 'status', 'completed_at', 'kind', 'jira_issue_key', 'jira_issue_id', 'jira_status'] as const;
     const sets: string[] = [];
     const values: SqlValue[] = [];
     for (const [key, value] of Object.entries(fields)) {

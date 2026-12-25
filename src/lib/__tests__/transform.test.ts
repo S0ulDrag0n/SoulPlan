@@ -79,6 +79,7 @@ const taskRow: TaskRow = {
   updated_at: null,
   status: 'todo',
   completed_at: null,
+  kind: 'task',
 };
 
 const depRow: DependencyRow = {
@@ -174,7 +175,7 @@ function makeState(
             id: t.id, sprintId: t.sprintId, title: `Task ${t.id}`, description: null,
             estimate: 3, color: '#000', isCritical: false, position: t.position, createdAt: '',
             assigneeId: null, priority: 'medium' as const, updatedAt: null,
-            status: 'todo' as const, completedAt: null,
+            status: 'todo' as const, completedAt: null, kind: 'task' as const,
           })),
         })),
       },
@@ -224,7 +225,7 @@ describe('toTask', () => {
     expect(toTask(taskRow)).toEqual({
       id: 't1', sprintId: 's1', title: 'Setup CI', description: null, estimate: 3,
       color: '#3b82f6', isCritical: false, position: 0, createdAt: '2025-01-01T00:00:00Z',
-      assigneeId: null, priority: 'medium', updatedAt: null, status: 'todo', completedAt: null,
+      assigneeId: null, priority: 'medium', updatedAt: null, status: 'todo', completedAt: null, kind: 'task',
       jiraIssueKey: null, jiraIssueId: null, jiraStatus: null,
     });
   });

@@ -25,6 +25,7 @@ import BoardTitle from '@/components/BoardTitle';
 import CursorOverlay from '@/components/CursorOverlay';
 import PresenceBar from '@/components/PresenceBar';
 import BurndownChart from '@/components/BurndownChart';
+import AIBreakdownDialog from '@/components/AIBreakdownDialog';
 import ActivityLogPanel from '@/components/ActivityLogPanel';
 import TaskDetailPanel from '@/components/TaskDetailPanel';
 import SearchBar from '@/components/SearchBar';
@@ -88,6 +89,7 @@ export default function Home() {
   const [projectMembers, setProjectMembers] = useState<ProjectMember[]>([]);
   const [taskFilter, setTaskFilter] = useState<TaskFilter | null>(null);
   const [burndownSprint, setBurndownSprint] = useState<{ id: string; name: string } | null>(null);
+  const [showAiBreakdown, setShowAiBreakdown] = useState(false);
 
   // Ref to always-read-latest boardState in async DnD handlers
   const boardStateRef = useRef(boardState);
@@ -603,6 +605,16 @@ export default function Home() {
             >
               <Icon name="note" className="w-4 h-4" />
             </button>
+            {session && selectedProjectId ? (
+              <button
+                onClick={() => setShowAiBreakdown(true)}
+                className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
+                title="Break down a project idea with AI"
+              >
+                <Icon name="sparkles" className="w-4 h-4" />
+                <span className="hidden lg:inline">AI breakdown</span>
+              </button>
+            ) : null}
             {/* Board navigation — releases and sprints, whenever there is
                 more than a single visible column to jump between */}
             {(() => {
@@ -714,6 +726,12 @@ export default function Home() {
                         className="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
                       >
                         Create release
+                      </button>
+                      <button
+                        onClick={() => setShowAiBreakdown(true)}
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                      >
+                        <Icon name="sparkles" className="w-4 h-4" /> or break down a project idea with AI
                       </button>
                     </div>
                   ) : null}
@@ -840,6 +858,15 @@ export default function Home() {
           sprintId={burndownSprint.id}
           sprintName={burndownSprint.name}
           onClose={() => setBurndownSprint(null)}
+        />
+      ) : null}
+      {showAiBreakdown && selectedProjectId ? (
+        <AIBreakdownDialog
+          projectId={selectedProjectId}
+          sprints={allSprints.map((s) => ({ id: s.id, name: s.name }))}
+          defaultSprintId={allSprints[0]?.id ?? null}
+          onClose={() => setShowAiBreakdown(false)}
+          onCreated={() => reload()}
         />
       ) : null}
 

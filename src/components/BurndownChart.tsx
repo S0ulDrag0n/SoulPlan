@@ -60,7 +60,7 @@ export default function BurndownChart({ sprintId, sprintName, onClose }: Burndow
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center animate-fade-in" onClick={onClose}>
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">
           <h3 className="inline-flex items-center gap-2 text-base font-semibold text-gray-800 dark:text-gray-100">
             <Icon name="chart" className="w-5 h-5 text-blue-500" /> Burndown {'\u2014'} {sprintName}
@@ -106,7 +106,7 @@ export default function BurndownChart({ sprintId, sprintName, onClose }: Burndow
               <details className="mt-3">
                 <summary className="text-sm text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-700 dark:hover:text-gray-200">{data.tasks.length} tasks</summary>
                 <ul className="mt-2 space-y-1">
-                  {data.tasks.map(t => (<li key={t.id} className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.status === 'done' ? '#22c55e' : '#d1d5db' }} />{t.title} {'\u2014'} {t.estimate}pt {t.status === 'done' ? '\u2713' : t.status === 'in-progress' ? '\u25c8' : ''}</li>))}
+                  {data.tasks.map(t => (<li key={t.id} className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.status === 'done' ? '#10b981' : '#94a3b8' }} />{t.title} {'\u2014'} {t.estimate}pt {t.status === 'done' ? <Icon name="check" className="w-3 h-3 text-green-500" strokeWidth={3} /> : t.status === 'in-progress' ? <Icon name="circle-half" className="w-3 h-3 text-blue-500" /> : null}</li>))}
                 </ul>
               </details>
             </>

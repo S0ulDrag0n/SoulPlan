@@ -315,6 +315,19 @@ export function searchTasks(projectId: string, query: string): Promise<{ results
 // ─── Jira ─────────────────────────────────────────────────
 
 import type { JiraConfig, JiraSyncLog, JiraSprint, JiraIssue, UpdateJiraConfigInput } from '@/lib/types';
+import type { BreakdownTask } from '@/lib/types';
+
+// ─── AI breakdown ─────────────────────────────────────────
+
+export function breakdownIdea(
+  projectId: string,
+  body: { idea: string; context?: string }
+): Promise<{ tasks: BreakdownTask[] }> {
+  return request('/ai/breakdown', {
+    method: 'POST',
+    body: JSON.stringify({ projectId, ...body }),
+  });
+}
 
 export function fetchJiraConfig(projectId: string): Promise<JiraConfig | { configured: false }> {
   return request(`/projects/${projectId}/jira/config`);

@@ -145,6 +145,14 @@ export default function TaskDetailPanel({ task, projectId, members, canEdit, onC
             {task.updatedAt && <div className="flex justify-between text-xs"><dt className="text-gray-400 dark:text-gray-500">Updated</dt><dd className="text-gray-600 dark:text-gray-300">{new Date(task.updatedAt).toLocaleDateString()}</dd></div>}
             <div className="flex justify-between text-xs"><dt className="text-gray-400 dark:text-gray-500">Estimate</dt><dd className="text-gray-600 dark:text-gray-300">{task.estimate} pts</dd></div>
             <div className="flex justify-between text-xs">
+              <dt className="text-gray-400 dark:text-gray-500">Kind</dt>
+              <dd className="text-gray-600 dark:text-gray-300 inline-flex items-center gap-1">
+                {task.kind === 'spike'
+                  ? <><Icon name="flask" className="w-3 h-3 text-violet-500" /> Spike</>
+                  : <><Icon name="list-plus" className="w-3 h-3 text-gray-400" /> Work task</>}
+              </dd>
+            </div>
+            <div className="flex justify-between text-xs">
               <dt className="text-gray-400 dark:text-gray-500">Critical</dt>
               <dd className="text-gray-600 dark:text-gray-300 inline-flex items-center gap-1">
                 {task.isCritical ? <><Icon name="bolt" className="w-3 h-3 text-red-500" strokeWidth={2.5} /> Yes</> : 'No'}

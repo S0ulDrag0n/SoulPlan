@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { BoardState, Dependency, Task, TaskStatus } from '@/lib/types';
 import * as api from '@/lib/api';
+import { Icon } from './Icon';
 
 interface EditTaskModalProps {
   task: Task;
@@ -78,7 +79,7 @@ export default function EditTaskModal({ task, boardState, onSave, onClose }: Edi
 
   return (
     <div className="fixed inset-0 bg-black/40 dark:bg-black/60 flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-5 w-[500px] max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] p-5 w-[500px] max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100">Edit Task</h3>
         <div className="space-y-4">
           <div>
@@ -128,6 +129,25 @@ export default function EditTaskModal({ task, boardState, onSave, onClose }: Edi
               ))}
             </div>
           </div>
+          <div>
+            <label className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Kind</label>
+            <div className="flex gap-2 mt-1">
+              {([['task', 'Work task'], ['spike', 'Spike — investigate an unknown']] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  onClick={() => setForm({ ...form, kind: value })}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    form.kind === value
+                      ? 'bg-gray-100 dark:bg-gray-700 ring-1 ring-gray-300 dark:ring-gray-500'
+                      : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                  }`}
+                >
+                  <Icon name={value === 'spike' ? 'flask' : 'list-plus'} className="w-3.5 h-3.5" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -135,7 +155,9 @@ export default function EditTaskModal({ task, boardState, onSave, onClose }: Edi
               checked={form.isCritical}
               onChange={(e) => setForm({ ...form, isCritical: e.target.checked })}
             />
-            <label htmlFor="edit-task-critical" className="text-sm text-gray-600 dark:text-gray-400 cursor-pointer">⚡ Critical — highlight as priority</label>
+            <label htmlFor="edit-task-critical" className="text-sm text-gray-600 dark:text-gray-400 cursor-pointer inline-flex items-center gap-1.5">
+              <Icon name="bolt" className="w-3.5 h-3.5 text-red-500" strokeWidth={2.5} /> Critical — highlight as priority
+            </label>
           </div>
           <div>
             <label className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Description</label>
@@ -161,9 +183,9 @@ export default function EditTaskModal({ task, boardState, onSave, onClose }: Edi
                       {taskTitle(dep.fromTaskId)}
                       <button
                         onClick={() => handleRemoveDependency(dep.id)}
-                        className="text-orange-400 dark:text-orange-500 hover:text-orange-600 dark:hover:text-orange-200 ml-0.5"
+                        className="text-orange-400 dark:text-orange-500 hover:text-orange-600 dark:hover:text-orange-200 ml-0.5 inline-flex"
                         title="Remove dependency"
-                      >×</button>
+                      ><Icon name="close" className="w-3 h-3" /></button>
                     </span>
                   ))}
                 </div>
@@ -180,9 +202,9 @@ export default function EditTaskModal({ task, boardState, onSave, onClose }: Edi
                       {taskTitle(dep.toTaskId)}
                       <button
                         onClick={() => handleRemoveDependency(dep.id)}
-                        className="text-blue-400 dark:text-blue-500 hover:text-blue-600 dark:hover:text-blue-200 ml-0.5"
+                        className="text-blue-400 dark:text-blue-500 hover:text-blue-600 dark:hover:text-blue-200 ml-0.5 inline-flex"
                         title="Remove dependency"
-                      >×</button>
+                      ><Icon name="close" className="w-3 h-3" /></button>
                     </span>
                   ))}
                 </div>

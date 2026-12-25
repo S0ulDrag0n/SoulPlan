@@ -9,7 +9,7 @@ import type {
   StickyNote, NoteConnection,
   SprintWithTasks,
   Project, User, Guest, ProjectMember, ProjectInvite, Session,
-  TaskPriority, TaskStatus,
+  TaskPriority, TaskStatus, TaskKind,
   JiraConfig, JiraSyncLog,
 } from './types';
 
@@ -132,6 +132,7 @@ export function toTask(row: TaskRow): Task {
     updatedAt: row.updated_at ?? null,
     status: (row.status as TaskStatus) ?? 'todo',
     completedAt: row.completed_at ?? null,
+    kind: (r.kind as TaskKind) === 'spike' ? 'spike' : 'task',
     jiraIssueKey: (r.jira_issue_key as string | null | undefined) ?? null,
     jiraIssueId: (r.jira_issue_id as string | null | undefined) ?? null,
     jiraStatus: (r.jira_status as string | null | undefined) ?? null,
@@ -185,6 +186,7 @@ export function taskToRow(task: Partial<Task> & { id: string }): Record<string, 
   if (task.assigneeId !== undefined) row.assignee_id = task.assigneeId;
   if (task.priority !== undefined) row.priority = task.priority;
   if (task.status !== undefined) row.status = task.status;
+  if (task.kind !== undefined) row.kind = task.kind;
   if (task.completedAt !== undefined) row.completed_at = task.completedAt;
   if (task.jiraIssueKey !== undefined) row.jira_issue_key = task.jiraIssueKey;
   if (task.jiraIssueId !== undefined) row.jira_issue_id = task.jiraIssueId;

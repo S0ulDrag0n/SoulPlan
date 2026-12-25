@@ -90,7 +90,9 @@ export default function FilterBar({ filter, onChange, sprints }: FilterBarProps)
               }`}
               title="Show only tasks linked to Jira"
             >
-              🔗 Jira only
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="link" className="w-3.5 h-3.5" /> Jira only
+              </span>
             </button>
             <div className="flex justify-end pt-1">
               {filter ? (
@@ -98,7 +100,9 @@ export default function FilterBar({ filter, onChange, sprints }: FilterBarProps)
                   onClick={() => { onChange(null); }}
                   className="text-xs text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
                 >
-                  ✕ Clear all
+                  <span className="inline-flex items-center gap-1">
+                    <Icon name="close" className="w-3 h-3" /> Clear all
+                  </span>
                 </button>
               ) : null}
             </div>

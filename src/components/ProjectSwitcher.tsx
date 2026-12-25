@@ -123,7 +123,7 @@ export default function ProjectSwitcher({ currentProjectId, onSelectProject }: P
       >
         <span className="text-gray-500 dark:text-gray-400"><Icon name="folder" className="w-4 h-4" /></span>
         <span>{currentProject ? currentProject.name : 'Select Project'}</span>
-        <span className="text-gray-400">▼</span>
+        <span className="text-gray-400"><Icon name="chevron-down" className="w-3.5 h-3.5" /></span>
       </button>
 
       {open && (
@@ -172,7 +172,7 @@ export default function ProjectSwitcher({ currentProjectId, onSelectProject }: P
                     onClick={() => setShowArchived(!showArchived)}
                     className="w-full text-left px-3 py-1.5 text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 font-medium flex items-center gap-1"
                   >
-                    <span>{showArchived ? '▼' : '▶'}</span>
+                    <span className="text-gray-400"><Icon name={showArchived ? 'chevron-down' : 'chevron-right'} className="w-3 h-3" /></span>
                     Archived ({archivedProjects.length})
                   </button>
                   {showArchived && (
@@ -194,7 +194,7 @@ export default function ProjectSwitcher({ currentProjectId, onSelectProject }: P
                               className="px-2 py-1 text-gray-300 dark:text-gray-600 hover:text-green-500 dark:hover:text-green-400"
                               title="Restore project"
                             >
-                              ↩️
+                              <Icon name="rotate-ccw" className="w-4 h-4" />
                             </button>
                             <button
                               onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(project.id); }}

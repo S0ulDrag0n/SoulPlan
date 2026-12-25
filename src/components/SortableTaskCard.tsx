@@ -78,7 +78,7 @@ export default function SortableTaskCard({
 
   return (
     <div ref={setNodeRef} data-task-id={task.id} style={style} onClick={() => onSelect?.(task)}
-      className={`group relative bg-white dark:bg-gray-800 rounded-lg shadow-sm dark:shadow-gray-900/30 p-3 mb-2 hover:shadow-md hover-lift transition-all cursor-pointer${cardRing}${isDropTarget ? invalidTarget ? ' cursor-not-allowed' : '' : ''}`}>
+      className={`group relative bg-white dark:bg-gray-800 rounded-xl border border-black/[0.06] dark:border-white/[0.06] shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-black/20 p-3 mb-2 hover:shadow-md hover:border-blue-300/70 dark:hover:border-blue-500/40 hover-lift transition-all cursor-pointer${cardRing}${isDropTarget ? invalidTarget ? ' cursor-not-allowed' : '' : ''}`}>
       <div {...attributes} {...listeners} className="flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing">
         <span className={`text-sm font-medium flex-1 ${task.status === 'done' ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-800 dark:text-gray-100'}`}>{task.title}</span>
         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded">{task.estimate > 0 ? `${task.estimate}pt` : '\u2014'}</span>
@@ -92,6 +92,11 @@ export default function SortableTaskCard({
         {task.status === 'in-progress' ? (
           <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
             <Icon name="circle-half" className="w-3 h-3" /> In Progress
+          </span>
+        ) : null}
+        {task.kind === 'spike' ? (
+          <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">
+            <Icon name="flask" className="w-3 h-3" /> Spike
           </span>
         ) : null}
         {task.isCritical ? (

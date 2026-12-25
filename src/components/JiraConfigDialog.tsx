@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { fetchJiraConfig, createJiraConfig, updateJiraConfig, deleteJiraConfig, testJiraConnection } from '@/lib/api';
 import type { JiraConfig } from '@/lib/types';
+import { Icon } from './Icon';
 
 interface Props {
   projectId: string;
@@ -95,7 +96,7 @@ export function JiraConfigDialog({ projectId, isOpen, onClose, onSaved }: Props)
       <div className="bg-white dark:bg-slate-800 rounded-lg p-6 w-full max-w-md space-y-4" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Jira Configuration</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><Icon name="close" className="w-5 h-5" /></button>
         </div>
 
         {loading ? (
@@ -190,7 +191,11 @@ export function JiraConfigDialog({ projectId, isOpen, onClose, onSaved }: Props)
 
             {testResult && (
               <div className={`text-sm p-2 rounded ${testResult.ok ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'}`}>
-                {testResult.ok ? '✓ Connection successful' : `✗ ${testResult.error ?? 'Connection failed'}`}
+                {testResult.ok ? (
+                  <span className="inline-flex items-center gap-1.5"><Icon name="circle-check" className="w-4 h-4" /> Connection successful</span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5"><Icon name="triangle-alert" className="w-4 h-4" /> {testResult.error ?? 'Connection failed'}</span>
+                )}
               </div>
             )}
 

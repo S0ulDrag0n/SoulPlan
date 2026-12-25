@@ -43,7 +43,7 @@ Open [http://localhost:3000](http://localhost:3000). Register an account or join
 
 ### AI breakdown (optional)
 
-The **AI breakdown** button (header sparkles icon) turns a project idea into proposed work tasks and spikes for unknowns. It talks to any OpenAI-compatible chat-completions endpoint. Configure it with environment variables:
+The **AI breakdown** button (header sparkles icon) turns a project idea into a **preview** of proposed work tasks and spikes for unknowns — nothing is created until you confirm. In the preview you can tick/untick items, flip Task↔Spike, edit every field, and **ask the AI to adjust** (quick chips like "Add more spikes" / "Split large tasks" or free-text instructions) — the revised list keeps your edits and unselected state. It talks to any OpenAI-compatible chat-completions endpoint. Configure it with environment variables:
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |

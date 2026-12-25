@@ -29,6 +29,35 @@ export function buildBreakdownPrompt(idea: string, context?: string): { system: 
   return { system, user };
 }
 
+/**
+ * Prompt for refining an existing (possibly user-edited) backlog: add,
+ * remove, split, retype, or re-estimate items without disturbing the rest.
+ */
+export function buildRefinePrompt(
+  idea: string,
+  context: string | undefined,
+  existing: BreakdownTask[],
+  instruction: string
+): { system: string; user: string } {
+  const system = [
+    'You are revising an existing backlog of work tasks and spikes for a sprint board, based on a user request.',
+    'Apply the requested change: add items, remove items, split or merge items, change an item between "task" and "spike", or adjust estimates.',
+    'Keep every item the user did not ask to change EXACTLY as it is (same title, description, kind, estimate, unknowns), and preserve the ordering unless the request implies reordering.',
+    'Definitions: "spike" = a timeboxed investigation to resolve a specific unknown (its description states the question and expected outcome; "unknowns" names the specific unknown). "task" = concrete deliverable work. Only use spikes for real uncertainty.',
+    'Estimates are story points from 1, 2, 3, 5, 8, 13, 21.',
+    'Respond with STRICT JSON of the COMPLETE updated list and nothing else, shaped exactly like:',
+    '{"tasks":[{"title":"short imperative title","description":"1-3 sentences of what/why","kind":"task"|"spike","estimate":3,"unknowns":"for spikes only: the specific unknown, else null"}]}',
+    `Return between 1 and ${MAX_BREAKDOWN_TASKS} tasks. No prose, no markdown, no code fences.`,
+  ].join('\n');
+
+  const parts = [`Project idea:\n${idea.trim()}`];
+  if (context?.trim()) parts.push(`Additional context:\n${context.trim()}`);
+  parts.push(`Current task list (JSON):\n${JSON.stringify({ tasks: existing })}`);
+  parts.push(`Change requested:\n${instruction.trim()}`);
+
+  return { system, user: parts.join('\n\n') };
+}
+
 /** Strip code fences and extract the first JSON object from model output. */
 function extractJson(text: string): unknown {
   let t = text.trim();

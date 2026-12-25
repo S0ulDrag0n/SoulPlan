@@ -321,7 +321,7 @@ import type { BreakdownTask } from '@/lib/types';
 
 export function breakdownIdea(
   projectId: string,
-  body: { idea: string; context?: string }
+  body: { idea: string; context?: string; existing?: BreakdownTask[]; instruction?: string }
 ): Promise<{ tasks: BreakdownTask[] }> {
   return request('/ai/breakdown', {
     method: 'POST',

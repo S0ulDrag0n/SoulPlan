@@ -8,7 +8,7 @@
  *   SOULPLAN_AI_MODEL     (optional)  default gpt-4o-mini
  */
 import type { BreakdownTask } from '../types';
-import { buildBreakdownPrompt, parseBreakdownResponse } from './breakdown';
+import { buildBreakdownPrompt, buildRefinePrompt, parseBreakdownResponse } from './breakdown';
 
 export class AIUnconfiguredError extends Error {
   constructor() {
@@ -21,13 +21,12 @@ export function isAIConfigured(): boolean {
   return !!process.env.SOULPLAN_AI_API_KEY;
 }
 
-export async function breakdownIdeaWithAI(idea: string, context?: string): Promise<BreakdownTask[]> {
+async function chatJSON(system: string, user: string): Promise<BreakdownTask[]> {
   const apiKey = process.env.SOULPLAN_AI_API_KEY;
   if (!apiKey) throw new AIUnconfiguredError();
 
   const baseUrl = (process.env.SOULPLAN_AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
   const model = process.env.SOULPLAN_AI_MODEL || 'gpt-4o-mini';
-  const { system, user } = buildBreakdownPrompt(idea, context);
 
   const res = await fetch(`${baseUrl}/chat/completions`, {
     method: 'POST',
@@ -57,4 +56,20 @@ export async function breakdownIdeaWithAI(idea: string, context?: string): Promi
   if (!content) throw new Error('AI provider returned an empty response');
 
   return parseBreakdownResponse(content);
+}
+
+export async function breakdownIdeaWithAI(idea: string, context?: string): Promise<BreakdownTask[]> {
+  const { system, user } = buildBreakdownPrompt(idea, context);
+  return chatJSON(system, user);
+}
+
+/** Revise an existing backlog (including user edits) per a natural-language request. */
+export async function refineBreakdownWithAI(
+  idea: string,
+  context: string | undefined,
+  existing: BreakdownTask[],
+  instruction: string
+): Promise<BreakdownTask[]> {
+  const { system, user } = buildRefinePrompt(idea, context, existing, instruction);
+  return chatJSON(system, user);
 }

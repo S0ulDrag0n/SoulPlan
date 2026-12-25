@@ -1,4 +1,4 @@
-import { buildBreakdownPrompt, parseBreakdownResponse, MAX_BREAKDOWN_TASKS } from '../ai/breakdown';
+import { buildBreakdownPrompt, buildRefinePrompt, parseBreakdownResponse, MAX_BREAKDOWN_TASKS } from '../ai/breakdown';
 
 describe('buildBreakdownPrompt', () => {
   it('embeds the idea and instructs spike vs task distinction with strict JSON', () => {
@@ -19,6 +19,28 @@ describe('buildBreakdownPrompt', () => {
 
   it('omits the context section when context is blank', () => {
     const { user } = buildBreakdownPrompt('Idea', '   ');
+    expect(user).not.toContain('Additional context');
+  });
+});
+
+describe('buildRefinePrompt', () => {
+  const existing = [
+    { title: 'Build login', description: 'Form + validation', kind: 'task' as const, estimate: 5, unknowns: null },
+  ];
+
+  it('embeds the idea, the current list as JSON, and the requested change', () => {
+    const { system, user } = buildRefinePrompt('Habit tracker', 'Next.js', existing, 'Add more spikes');
+    expect(user).toContain('Habit tracker');
+    expect(user).toContain('Next.js');
+    expect(user).toContain(JSON.stringify({ tasks: existing }));
+    expect(user).toContain('Add more spikes');
+    expect(system).toMatch(/Keep every item the user did not ask to change/i);
+    expect(system).toContain('"kind"');
+    expect(system).toMatch(/STRICT JSON/i);
+  });
+
+  it('omits the context block when context is blank', () => {
+    const { user } = buildRefinePrompt('Idea', undefined, existing, 'Split tasks');
     expect(user).not.toContain('Additional context');
   });
 });

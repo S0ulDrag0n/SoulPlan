@@ -83,7 +83,7 @@ export default function BoardTitle({ boardState, isOwner, onRename }: BoardTitle
           onKeyDown={handleKeyDown}
           className="text-base font-semibold text-gray-800 dark:text-gray-100 bg-transparent border-b-2 border-blue-400 outline-none max-w-xs"
         />
-        {stats && <span className="hidden sm:inline text-[11px] text-gray-400 dark:text-gray-500">{stats}</span>}
+        {stats && <span className="hidden lg:inline text-[11px] text-gray-400 dark:text-gray-500">{stats}</span>}
       </div>
     );
   }
@@ -104,7 +104,7 @@ export default function BoardTitle({ boardState, isOwner, onRename }: BoardTitle
           </button>
         )}
       </div>
-      {stats && <span className="hidden sm:inline text-[11px] text-gray-400 dark:text-gray-500 leading-tight">{stats}</span>}
+      {stats && <span className="hidden lg:inline text-[11px] text-gray-400 dark:text-gray-500 leading-tight">{stats}</span>}
     </div>
   );
 }

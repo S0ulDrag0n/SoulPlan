@@ -37,28 +37,27 @@ function initials(name: string): string {
 export default function PresenceBar({ presence, selfMemberId }: PresenceBarProps) {
   if (presence.length === 0) return null;
 
-  // Show self first, then others
-  const sorted = [...presence].sort((a, b) => {
-    if (a.memberId === selfMemberId) return -1;
-    if (b.memberId === selfMemberId) return 1;
-    return 0;
-  });
+  // You are already represented by the account menu — presence shows the
+  // OTHER collaborators online only, so identity info isn't doubled up.
+  const others = presence.filter((m) => m.memberId !== selfMemberId);
+
+  // Solo session: no presence clutter at all.
+  if (others.length === 0) return null;
 
   // Show max 5 avatars, then "+N" indicator
-  const visible = sorted.slice(0, 5);
-  const overflow = sorted.length - visible.length;
+  const visible = others.slice(0, 5);
+  const overflow = others.length - visible.length;
 
   return (
     <div className="flex items-center gap-1.5">
       <div className="flex -space-x-2">
         {visible.map((member) => {
-          const isSelf = member.memberId === selfMemberId;
           const colorClass = colorClassForMember(member.memberId);
           return (
             <div
               key={member.memberId}
-              className={`w-8 h-8 rounded-full ${colorClass} ring-2 ring-white dark:ring-gray-800 flex items-center justify-center text-xs font-bold text-white`}
-              title={`${member.memberName}${isSelf ? ' (you)' : ''}`}
+              className={`w-7 h-7 rounded-full ${colorClass} ring-2 ring-white dark:ring-gray-800 flex items-center justify-center text-[10px] font-bold text-white`}
+              title={member.memberName}
             >
               {initials(member.memberName)}
             </div>
@@ -73,7 +72,7 @@ export default function PresenceBar({ presence, selfMemberId }: PresenceBarProps
       {/* Online indicator dot */}
       <div className="flex items-center gap-1 ml-1">
         <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-        <span className="text-xs text-gray-400 dark:text-gray-500">
+        <span className="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
           {presence.length} online
         </span>
       </div>

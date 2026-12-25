@@ -589,7 +589,7 @@ export default function Home() {
         {/* Identity: project + board (row 1 left on mobile) */}
         <div className="order-1 flex items-center gap-2 sm:gap-3 min-w-0 flex-1 lg:flex-none">
           <ProjectSwitcher currentProjectId={selectedProjectId} onSelectProject={handleSelectProject} />
-          <div className="hidden sm:block w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+          <div className="hidden lg:block w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
           <BoardTitle boardState={boardState} isOwner={isOwner} onRename={handleRenameBoard} />
         </div>
 
@@ -611,11 +611,11 @@ export default function Home() {
           {session && selectedProjectId ? (
             <button
               onClick={() => setShowAiBreakdown(true)}
-              className="h-8 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors shrink-0"
+              className="h-8 w-8 lg:w-auto lg:px-2.5 inline-flex items-center justify-center lg:justify-start gap-1.5 rounded-lg text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors shrink-0"
               title="Break down a project idea with AI"
             >
               <Icon name="sparkles" className="w-4 h-4" />
-              <span className="hidden sm:inline">AI breakdown</span>
+              <span className="hidden lg:inline">AI breakdown</span>
             </button>
           ) : null}
           {/* Board navigation — releases and sprints, whenever there is
@@ -632,7 +632,7 @@ export default function Home() {
                   else if (v.startsWith('s:')) scrollToSprint(v.slice(2));
                   e.target.value = '';
                 }}
-                className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[140px] sm:max-w-[160px] shrink-0"
+                className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[112px] lg:max-w-[160px] shrink-0"
                 title="Go to release or sprint"
                 defaultValue=""
               >
@@ -653,8 +653,8 @@ export default function Home() {
               </select>
             );
           })()}
-          {/* Theme control joins the mobile strip; hidden on sm+ where it sits in row 1 */}
-          <div className="sm:hidden shrink-0 ml-auto pl-1">
+          {/* Theme control joins the mobile strip; hidden on lg+ where it sits in row 1 */}
+          <div className="lg:hidden shrink-0 ml-auto pl-1">
             <ThemeToggle />
           </div>
         </div>
@@ -673,14 +673,14 @@ export default function Home() {
         <div className="order-2 lg:order-4 flex items-center gap-1 shrink-0">
           {saving ? <span className="text-xs text-gray-400 dark:text-gray-500 mr-1 animate-pulse">Saving…</span> : null}
           {session && selectedProjectId ? (
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <PresenceBar presence={presence} selfMemberId={session.memberId} />
             </div>
           ) : null}
           {session ? (
             <UserMenu session={session} />
           ) : null}
-          <div className="hidden sm:block">
+          <div className="hidden lg:block">
             <ThemeToggle />
           </div>
           <HeaderMenu

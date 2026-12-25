@@ -608,16 +608,6 @@ export default function Home() {
           >
             <Icon name="note" className="w-4 h-4" />
           </button>
-          {session && selectedProjectId ? (
-            <button
-              onClick={() => setShowAiBreakdown(true)}
-              className="h-8 w-8 lg:w-auto lg:px-2.5 inline-flex items-center justify-center lg:justify-start gap-1.5 rounded-lg text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors shrink-0"
-              title="Break down a project idea with AI"
-            >
-              <Icon name="sparkles" className="w-4 h-4" />
-              <span className="hidden lg:inline">AI breakdown</span>
-            </button>
-          ) : null}
           {/* Board navigation — releases and sprints, whenever there is
               more than a single visible column to jump between */}
           {(() => {
@@ -659,13 +649,26 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Find: desktop center · mobile row 2 (full width) */}
-        <div className="order-3 lg:order-3 w-full lg:w-auto lg:flex-1 flex items-center gap-2 min-w-0 justify-end lg:justify-center">
+        {/* Find + AI: anchored to the work zone (desktop) so the flex
+            space becomes a clean split before the account cluster;
+            mobile row 2 (full width) */}
+        <div className="order-3 lg:order-3 w-full lg:w-auto lg:flex-1 flex items-center gap-2 min-w-0 justify-start">
+          <div className="hidden lg:block w-px h-6 bg-gray-200 dark:bg-gray-700 mx-0.5" aria-hidden="true" />
           {session && selectedProjectId ? (
             <SearchBar projectId={selectedProjectId} onJumpToTask={handleJumpToTask} />
           ) : null}
           {session && selectedProjectId && boardState && boardState.releases.length > 0 ? (
             <FilterBar filter={taskFilter} onChange={setTaskFilter} sprints={allSprints.map(s => ({ id: s.id, name: s.name }))} />
+          ) : null}
+          {session && selectedProjectId ? (
+            <button
+              onClick={() => setShowAiBreakdown(true)}
+              className="h-8 w-8 xl:w-auto xl:px-2.5 inline-flex items-center justify-center xl:justify-start gap-1.5 rounded-lg text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors shrink-0"
+              title="Break down a project idea with AI"
+            >
+              <Icon name="sparkles" className="w-4 h-4" />
+              <span className="hidden xl:inline">AI breakdown</span>
+            </button>
           ) : null}
         </div>
 

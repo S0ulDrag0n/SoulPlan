@@ -1,6 +1,8 @@
 import type { SVGProps } from 'react';
 import {
   Activity,
+  ArrowDownLeft,
+  ArrowUpRight,
   Bell,
   Calendar,
   ChartColumn,
@@ -86,7 +88,9 @@ export type IconName =
   | 'target'
   | 'loader'
   | 'circle-check'
-  | 'triangle-alert';
+  | 'triangle-alert'
+  | 'arrow-up-right'
+  | 'arrow-down-left';
 
 const ICONS: Record<IconName, LucideIcon> = {
   check: Check,
@@ -128,6 +132,8 @@ const ICONS: Record<IconName, LucideIcon> = {
   loader: LoaderCircle,
   'circle-check': CircleCheck,
   'triangle-alert': TriangleAlert,
+  'arrow-up-right': ArrowUpRight,
+  'arrow-down-left': ArrowDownLeft,
 };
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {

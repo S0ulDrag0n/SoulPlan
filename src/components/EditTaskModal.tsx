@@ -79,7 +79,7 @@ export default function EditTaskModal({ task, boardState, onSave, onClose }: Edi
 
   return (
     <div className="fixed inset-0 bg-black/40 dark:bg-black/60 flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] p-5 w-[500px] max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] p-5 w-[calc(100vw-1.5rem)] max-w-[500px] max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100">Edit Task</h3>
         <div className="space-y-4">
           <div>

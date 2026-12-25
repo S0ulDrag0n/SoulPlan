@@ -583,98 +583,106 @@ export default function Home() {
           {mutationError}
         </div>
       ) : null}
-      {/* Header — single 56px row: work left · find center · account right */}
-      <header className="glass-header border-b border-gray-200 dark:border-gray-700 px-4 h-14 flex items-center gap-3 shrink-0">
-        {/* Left: identity + work actions */}
-        <div className="flex items-center gap-3 shrink-0">
+      {/* Header — one 56px row on desktop; wraps into identity / search /
+          scrollable work-action rows on mobile */}
+      <header className="glass-header border-b border-gray-200 dark:border-gray-700 px-3 sm:px-4 py-2 lg:py-0 lg:h-14 flex flex-wrap items-center gap-x-2 gap-y-2 lg:gap-3 shrink-0">
+        {/* Identity: project + board (row 1 left on mobile) */}
+        <div className="order-1 flex items-center gap-2 sm:gap-3 min-w-0 flex-1 lg:flex-none">
           <ProjectSwitcher currentProjectId={selectedProjectId} onSelectProject={handleSelectProject} />
-          <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+          <div className="hidden sm:block w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
           <BoardTitle boardState={boardState} isOwner={isOwner} onRename={handleRenameBoard} />
-          <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
-          <div className="flex items-center gap-1.5">
+        </div>
+
+        {/* Work actions: desktop second slot · mobile row 3 (scrollable strip) */}
+        <div className="order-4 lg:order-2 w-full lg:w-auto flex items-center gap-1.5 overflow-x-auto lg:overflow-visible shrink-0 pb-0.5 lg:pb-0">
+          <button
+            onClick={handleAddRelease}
+            className="h-8 px-3 inline-flex items-center gap-1 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm shrink-0"
+          >
+            <Icon name="plus" className="w-4 h-4" /> Release
+          </button>
+          <button
+            onClick={handleAddSticky}
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors shrink-0"
+            title="Add a sticky note anywhere on the board"
+          >
+            <Icon name="note" className="w-4 h-4" />
+          </button>
+          {session && selectedProjectId ? (
             <button
-              onClick={handleAddRelease}
-              className="h-8 px-3 inline-flex items-center gap-1 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
+              onClick={() => setShowAiBreakdown(true)}
+              className="h-8 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors shrink-0"
+              title="Break down a project idea with AI"
             >
-              <Icon name="plus" className="w-4 h-4" /> Release
+              <Icon name="sparkles" className="w-4 h-4" />
+              <span className="hidden sm:inline">AI breakdown</span>
             </button>
-            <button
-              onClick={handleAddSticky}
-              className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
-              title="Add a sticky note anywhere on the board"
-            >
-              <Icon name="note" className="w-4 h-4" />
-            </button>
-            {session && selectedProjectId ? (
-              <button
-                onClick={() => setShowAiBreakdown(true)}
-                className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
-                title="Break down a project idea with AI"
+          ) : null}
+          {/* Board navigation — releases and sprints, whenever there is
+              more than a single visible column to jump between */}
+          {(() => {
+            const totalSprints = boardState.releases.reduce((n, r) => n + r.sprints.length, 0);
+            if (boardState.releases.length <= 1 && totalSprints <= 1) return null;
+            return (
+              <select
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (v === '__first__' && boardState.releases[0]) scrollToRelease(boardState.releases[0].id);
+                  else if (v.startsWith('r:')) scrollToRelease(v.slice(2));
+                  else if (v.startsWith('s:')) scrollToSprint(v.slice(2));
+                  e.target.value = '';
+                }}
+                className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[140px] sm:max-w-[160px] shrink-0"
+                title="Go to release or sprint"
+                defaultValue=""
               >
-                <Icon name="sparkles" className="w-4 h-4" />
-                <span className="hidden lg:inline">AI breakdown</span>
-              </button>
-            ) : null}
-            {/* Board navigation — releases and sprints, whenever there is
-                more than a single visible column to jump between */}
-            {(() => {
-              const totalSprints = boardState.releases.reduce((n, r) => n + r.sprints.length, 0);
-              if (boardState.releases.length <= 1 && totalSprints <= 1) return null;
-              return (
-                <select
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    if (v === '__first__' && boardState.releases[0]) scrollToRelease(boardState.releases[0].id);
-                    else if (v.startsWith('r:')) scrollToRelease(v.slice(2));
-                    else if (v.startsWith('s:')) scrollToSprint(v.slice(2));
-                    e.target.value = '';
-                  }}
-                  className="h-8 px-2 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-transparent text-gray-500 dark:text-gray-400 outline-none hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer max-w-[160px]"
-                  title="Go to release or sprint"
-                  defaultValue=""
-                >
-                  {boardState.releases.length > 1 ? <option value="__first__">« First</option> : null}
-                  <option value="" disabled>Go to…</option>
-                  <optgroup label="Releases">
-                    {boardState.releases.map((rel) => (
-                      <option key={rel.id} value={`r:${rel.id}`}>{rel.name}</option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Sprints">
-                    {boardState.releases.flatMap((rel) =>
-                      rel.sprints.map((s) => (
-                        <option key={s.id} value={`s:${s.id}`}>{rel.name} · {s.name}</option>
-                      ))
-                    )}
-                  </optgroup>
-                </select>
-              );
-            })()}
+                {boardState.releases.length > 1 ? <option value="__first__">« First</option> : null}
+                <option value="" disabled>Go to…</option>
+                <optgroup label="Releases">
+                  {boardState.releases.map((rel) => (
+                    <option key={rel.id} value={`r:${rel.id}`}>{rel.name}</option>
+                  ))}
+                </optgroup>
+                <optgroup label="Sprints">
+                  {boardState.releases.flatMap((rel) =>
+                    rel.sprints.map((s) => (
+                      <option key={s.id} value={`s:${s.id}`}>{rel.name} · {s.name}</option>
+                    ))
+                  )}
+                </optgroup>
+              </select>
+            );
+          })()}
+          {/* Theme control joins the mobile strip; hidden on sm+ where it sits in row 1 */}
+          <div className="sm:hidden shrink-0 ml-auto pl-1">
+            <ThemeToggle />
           </div>
         </div>
 
-        {/* Center: search + filter, constrained and centered */}
-        <div className="flex-1 flex justify-center min-w-0">
-          <div className="flex items-center gap-2 w-full max-w-md justify-end">
-            {session && selectedProjectId ? (
-              <SearchBar projectId={selectedProjectId} onJumpToTask={handleJumpToTask} />
-            ) : null}
-            {session && selectedProjectId && boardState && boardState.releases.length > 0 ? (
-              <FilterBar filter={taskFilter} onChange={setTaskFilter} sprints={allSprints.map(s => ({ id: s.id, name: s.name }))} />
-            ) : null}
-          </div>
+        {/* Find: desktop center · mobile row 2 (full width) */}
+        <div className="order-3 lg:order-3 w-full lg:w-auto lg:flex-1 flex items-center gap-2 min-w-0 justify-end lg:justify-center">
+          {session && selectedProjectId ? (
+            <SearchBar projectId={selectedProjectId} onJumpToTask={handleJumpToTask} />
+          ) : null}
+          {session && selectedProjectId && boardState && boardState.releases.length > 0 ? (
+            <FilterBar filter={taskFilter} onChange={setTaskFilter} sprints={allSprints.map(s => ({ id: s.id, name: s.name }))} />
+          ) : null}
         </div>
 
-        {/* Right: presence + account/settings + overflow menu */}
-        <div className="flex items-center gap-1 shrink-0">
+        {/* Session: desktop right · mobile row 1 right */}
+        <div className="order-2 lg:order-4 flex items-center gap-1 shrink-0">
           {saving ? <span className="text-xs text-gray-400 dark:text-gray-500 mr-1 animate-pulse">Saving…</span> : null}
           {session && selectedProjectId ? (
-            <PresenceBar presence={presence} selfMemberId={session.memberId} />
+            <div className="hidden md:block">
+              <PresenceBar presence={presence} selfMemberId={session.memberId} />
+            </div>
           ) : null}
           {session ? (
             <UserMenu session={session} />
           ) : null}
-          <ThemeToggle />
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
           <HeaderMenu
             jiraConfigured={jiraConfigured}
             isOwner={!!isOwner}
@@ -705,7 +713,7 @@ export default function Home() {
             onDragEnd={handleDragEndAndRefresh}
           >
             <PanCanvas className="flex-1" panRef={panRef} jumpTo={jumpPan} onJumped={() => setJumpPan(null)}>
-              <div ref={boardContainerRef} className="relative p-8" onMouseMove={handleMouseMove}>
+              <div ref={boardContainerRef} className="relative p-4 sm:p-8" onMouseMove={handleMouseMove}>
                 <div className="relative flex gap-6 min-h-[400px]">
                   <DependencyLines
                     dependencies={allDependencies}

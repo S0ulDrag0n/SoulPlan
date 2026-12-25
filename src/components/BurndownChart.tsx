@@ -77,7 +77,7 @@ export default function BurndownChart({ sprintId, sprintName, onClose }: Burndow
           : error ? <div className="flex items-center justify-center h-64 text-red-500">{error}</div>
           : data ? (
             <>
-              <div className="grid grid-cols-4 gap-3 mb-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                 <div className="text-center rounded-lg py-2" style={{ backgroundColor: 'rgba(59, 130, 246, 0.1)' }}><div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{data.totalPoints}</div><div className="text-xs text-gray-500 dark:text-gray-400">Total</div></div>
                 <div className="text-center rounded-lg py-2" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)' }}><div className="text-2xl font-bold text-green-600 dark:text-green-400">{data.completedPoints}</div><div className="text-xs text-gray-500 dark:text-gray-400">Completed</div></div>
                 <div className="text-center rounded-lg py-2" style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)' }}><div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{data.remainingPoints}</div><div className="text-xs text-gray-500 dark:text-gray-400">Remaining</div></div>

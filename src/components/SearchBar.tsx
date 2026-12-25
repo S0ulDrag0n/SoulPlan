@@ -118,7 +118,7 @@ export default function SearchBar({ projectId, onJumpToTask }: SearchBarProps) {
   }, [results, activeIndex, handleSelect]);
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative flex-1 min-w-0 sm:flex-none">
       <div className="relative">
         <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm pointer-events-none">
           <Icon name="search" className="w-4 h-4" />
@@ -130,7 +130,7 @@ export default function SearchBar({ projectId, onJumpToTask }: SearchBarProps) {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Search tasks…  (Ctrl+K)"
-          className="w-72 pl-8 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-colors"
+          className="w-full sm:w-72 pl-8 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-colors"
         />
         {loading ? (
           <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-gray-500 animate-pulse">
@@ -140,7 +140,7 @@ export default function SearchBar({ projectId, onJumpToTask }: SearchBarProps) {
       </div>
 
       {isOpen && (results.length > 0 || !loading) ? (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg max-h-80 overflow-y-auto z-50 min-w-[280px]">
+        <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg max-h-80 overflow-y-auto z-50">
           {results.length === 0 ? (
             <div className="px-3 py-2 text-sm text-gray-400 dark:text-gray-500">
               No matching tasks

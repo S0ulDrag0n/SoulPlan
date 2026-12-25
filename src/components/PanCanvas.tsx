@@ -71,13 +71,23 @@ export default function PanCanvas({ children, className = '', panRef, jumpTo, on
   }, []);
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    // Only start panning on middle-click OR space+left-click
+    // Desktop: middle-click OR space+left-click pans.
+    // Touch: single-finger drag pans when it starts on the canvas background
+    // (not on cards, notes, or controls — those handle their own gestures).
     const isMiddleClick = e.button === 1;
     const isSpacePan = spaceHeld && e.button === 0;
+    let isTouchPan = false;
+    if (e.pointerType === 'touch') {
+      const target = e.target as HTMLElement;
+      isTouchPan = !target.closest(
+        '[data-task-id], [data-sticky-id], button, a, input, select, textarea, [contenteditable="true"], [data-connector-handle]'
+      );
+    }
 
-    if (!isMiddleClick && !isSpacePan) return;
+    if (!isMiddleClick && !isSpacePan && !isTouchPan) return;
+    if (isPanning) return;
 
-    e.preventDefault();
+    if (!isTouchPan) e.preventDefault();
     e.stopPropagation(); // Don't let this become a dnd-kit drag
     setIsPanning(true);
     panStartRef.current = {
@@ -86,8 +96,8 @@ export default function PanCanvas({ children, className = '', panRef, jumpTo, on
       panX: pan.x,
       panY: pan.y,
     };
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-  }, [pan, spaceHeld]);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }, [pan, spaceHeld, isPanning]);
 
   const handlePointerMove = useCallback((e: React.PointerEvent) => {
     if (!isPanning) return;
@@ -108,7 +118,7 @@ export default function PanCanvas({ children, className = '', panRef, jumpTo, on
 
   return (
     <div
-      className={`relative overflow-hidden select-none app-canvas ${className}`}
+      className={`relative overflow-hidden select-none app-canvas touch-none ${className}`}
       style={cursorStyle ? { cursor: cursorStyle } : undefined}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

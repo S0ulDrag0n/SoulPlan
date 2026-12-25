@@ -59,7 +59,7 @@ export default function ActivityLogPanel({ projectId, onClose }: ActivityLogPane
   useEffect(() => { load(true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="fixed right-0 top-0 bottom-0 w-[380px] bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 shadow-xl z-50 flex flex-col animate-slide-in-right">
+    <div className="fixed right-0 top-0 bottom-0 w-full sm:w-[380px] bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 shadow-xl z-50 flex flex-col animate-slide-in-right">
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 shrink-0">
         <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
           <Icon name="bell" className="w-4 h-4" /> Activity Log

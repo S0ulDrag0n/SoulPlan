@@ -86,7 +86,7 @@ export default function TaskDetailPanel({ task, projectId, members, canEdit, onC
   const assigneeColor = assignee ? colorFromString(assignee.memberId) : null;
 
   return (
-    <div className="fixed right-0 top-0 bottom-0 w-[400px] bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 shadow-xl z-50 flex flex-col overflow-hidden animate-slide-in-right">
+    <div className="fixed right-0 top-0 bottom-0 w-full sm:w-[400px] bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 shadow-xl z-50 flex flex-col overflow-hidden animate-slide-in-right">
       <div ref={panelRef} className="flex flex-col h-full">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 shrink-0">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Task Details</h3>

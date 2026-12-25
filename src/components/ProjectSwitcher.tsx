@@ -119,18 +119,18 @@ export default function ProjectSwitcher({ currentProjectId, onSelectProject }: P
     <div className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium text-gray-700 dark:text-gray-200"
+        className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium text-gray-700 dark:text-gray-200 min-w-0"
       >
-        <span className="text-gray-500 dark:text-gray-400"><Icon name="folder" className="w-4 h-4" /></span>
-        <span>{currentProject ? currentProject.name : 'Select Project'}</span>
-        <span className="text-gray-400"><Icon name="chevron-down" className="w-3.5 h-3.5" /></span>
+        <span className="text-gray-500 dark:text-gray-400 shrink-0"><Icon name="folder" className="w-4 h-4" /></span>
+        <span className="truncate max-w-[26vw] sm:max-w-[160px]">{currentProject ? currentProject.name : 'Select Project'}</span>
+        <span className="text-gray-400 shrink-0"><Icon name="chevron-down" className="w-3.5 h-3.5" /></span>
       </button>
 
       {open && (
         <>
           {/* Click-outside overlay */}
           <div className="fixed inset-0 z-40" onClick={() => { setOpen(false); setConfirmDeleteId(null); }} />
-          <div className="absolute top-full left-0 mt-2 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl z-50 max-h-96 overflow-y-auto">
+          <div className="absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-1rem)] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl z-50 max-h-96 overflow-y-auto">
             <div className="p-2">
               {loading && (
                 <div className="px-3 py-2 text-sm text-gray-400">Loading...</div>
